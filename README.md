@@ -1,0 +1,91 @@
+# Hackintosh-EFI-Lenovo-ZHAOYANG-E43A
+
+> 联想昭阳 E43A 多系统黑苹果方案、实施记录与排错手册
+> 状态：⏸ **战略性搁置**（2026-12-19）。Lion 可启动；El Capitan 安装做到 `WindowServer`/安装器阶段，未完成。
+> 本仓库是**实验记录仓库**，不是开箱即用的 EFI 发布包；按“不要有大文件”的约定，只收 Markdown、文本配置快照和校验值，**不含** OpenCore.efi、kext、AML、字体、壁纸、DMG/ISO、日志大包等二进制。
+
+这是一台 2009–2010 年代的联想昭阳 E43A（Core 2 Duo T4500 / 2GB / NVIDIA GT218 / Legacy BIOS）。目标是把它做成一台**能塞多少系统就塞多少系统**的多启动练习机：在 **OpenDuet 模拟 UEFI + OpenCore 1.0.8** 之上，同时保留 Windows 8.1 / 11 / 10 / 7 / Vista / 8 / XP / Longhorn，以及 macOS Lion 10.7.3 与 El Capitan 10.11.6。
+
+## 文档导航
+
+| 文档 | 内容 |
+|:---|:---|
+| [docs/00-总览与路线.md](./docs/00-总览与路线.md) | 目标、原则、分阶段路线、当前状态总表 |
+| [docs/01-硬件与磁盘布局.md](./docs/01-硬件与磁盘布局.md) | 硬件清单、12 分区 GPT 布局、8.1 下的盘符映射 |
+| [docs/02-从LegacyBIOS到OpenCore.md](./docs/02-从LegacyBIOS到OpenCore.md) | 为什么用 OpenDuet、MBR boot0 / PBR boot1f32 / OpenCore 启动链、开机文件 |
+| [docs/03-OpenCore配置详解.md](./docs/03-OpenCore配置详解.md) | Drivers、Kexts、ACPI、DeviceProperties、Kernel->Block、NVRAM、Entries 逐项说明 |
+| [docs/04-macOS-Lion-10.7.md](./docs/04-macOS-Lion-10.7.md) | Lion 已启动状态、RT2870 卡开机、背光补丁分析、慢启动与 fsck |
+| [docs/05-macOS-ElCapitan-10.11.md](./docs/05-macOS-ElCapitan-10.11.md) | El Capitan 安装全记录：UHCI panic、imageboot、串口 bug、`Strategy: Disable` 等 |
+| [docs/06-Windows多系统.md](./docs/06-Windows多系统.md) | Windows 8.1 / 多 Windows、BCD、驱动、RunOnce、RDP、utilman、Paragon HFS+ 等 |
+| [docs/07-踩坑速查表.md](./docs/07-踩坑速查表.md) | 症状 → 根因 → 处置 的一页速查 |
+| [docs/08-后续路线图.md](./docs/08-后续路线图.md) | 解冻后的优先级和具体下手步骤 |
+| [docs/09-日志与参考资料.md](./docs/09-日志与参考资料.md) | 关键日志原文、参考链接、校验值 |
+| [docs/10-从零重建SOP.md](./docs/10-从零重建SOP.md) | 如果从空白盘重来一遍：分区 → Win8.1 → OpenDuet/OpenCore → 多 Windows → Lion → El Capitan 的顺序与验收清单 |
+| [configs/README.md](./configs/README.md) | 三份 OpenCore config 快照的差别与用途 |
+
+## 当前状态摘要（2026-12-19 03:30）
+
+| 目标 | 状态 | 说明 |
+|:---|:---:|:---|
+| OpenDuet + OpenCore 1.0.8 引导 | ✅ | Legacy BIOS 上进 OpenCore 菜单，能选各条目 |
+| macOS Lion 10.7.3 (p3) | ✅ 能进系统 | 00:04:18 启动，00:05:32 SSH 22 通；`Kernel->Block` 干掉了 RT2870 刷屏 |
+| macOS El Capitan 10.11.6 (p11) 安装器 | ⚠️ 未完成 | 已过 UHCI panic / imageboot / 串口；停在“灰底 + 指针 + 彩虹圈”，安装器界面未出现 |
+| Windows 8.1 (p2) | ✅ 主力维护系统 | 可远程 WMI 维护；驱动、HFS+ 读写、RDP 等已配 |
+| Windows 11 / 10 / 7 / 8 | ✅ 已安装 | 细节见 06；部分账户/OOBE 仍待处理 |
+| Windows Vista (p8) | ⚠️ | 可装、登录/账户问题未解 |
+| Windows XP (p4) | ⚠️ | boot.ini 已改；无 CSM 无法引导（Quibble 失败，混合 MBR 失败） |
+| Longhorn 5231 (p12) | ⚠️ | BCD 在；ntoskrnl.exe / ci.dll 已补；未测试 |
+| Lion 背光 / 慢启动 / fsck | ⚠️ | 均未解；详见 docs/04 |
+
+## 几条硬经验（详细在 docs 里）
+
+- **不修改系统 kext 文件；一律走 OpenCore `Kernel->Block` / `Kernel->Patch`。** 历史上对 `IOGraphicsFamily` 与 `RT2870USBWirelessDriver` 做过文件层操作，均已回滚或用 Block 取代。OpenCore 的 Block 在 kernelcache 之前生效，可以挡住“kernelcache 里还有旧 kext”的问题。
+- **老版本 prelinkedkernel 上 `Strategy` 用 `Disable`，不要用 `Exclude`。** 用 `Exclude` 去掉 kext 后，Lion 直接报 `unable to find driver for this platform: "ACPI"`；`Disable` 只是让目标 kext 的 start 返回失败，不动缓存内容（`docs/04`、`docs/05` 有完整对比）。
+- **OpenCore 的 `Misc->Entries` Path 必须和 OC 自己打印的设备路径一致。** `Install OS X El Capitan` 条目最初写成 `Sata(0x0,0xFFFF,0x0)`，OC 日志里这块盘实际是 `Ata(Primary,Master,0x0)` → `OCB: LoadImage failed - Not Found`；改成 Ata 就过。
+- **El Capitan 安装器只需要“完整的 InstallESD.dmg + 正确的 Boot.plist”。** 只放 BaseSystem.dmg 的容器虽然能过 imageboot，但没有 `Packages/`，安装器无法继续；`/Applications/Install OS X El Capitan.app` 被清掉后 Boot.plist 还指着旧路径，就会得到 `imageboot_mount_image:di_root_image failed`。
+- **10.11 的 `IOGraphics flags 0x43` 之后没 GUI：疑似串口 UART 坑。** 画面里有 `Apple16X50ACPI2: Identified Serial Port on ACPI Device=UAR3` 就中招（Apple16X50ACPI + IOBluetoothHostControllerUARTTransport 抢 UART）。已用 4 条 Block 屏蔽，见 docs/05。
+- **USB 1.1 与 UHCI 是两难：** 不 Block `AppleUSBUHCIPCI` 会在 10.11 安装器 panic；Block 掉 UHCI 后 USB 键鼠也没了。10.11 下要么把 PS/2 键盘/trackpad 跑起来，要么另找 10.11 兼容的 USB 方案。
+- **有线网卡：**“开机要插拔”与“只有 ~1MB/s”是两个叠加问题。强制 100M Full 会和交换机自动协商产生并行检测/半双工回退，实测掉到 0.89MB/s；改 100M Half 变 7.36MB/s，但正确终态应是两端 Auto 协商 100M Full（R3 侧结论，待本机验证 re-plug 行为）。
+- **Windows 8.1 上不要做 raw 卷扫描（`\\.\L:` 之类）。** 用它找 IOGraphicsFamily 文件头时 8.1 蓝屏，没留下 minidump。对 HFS+ 的读写请用 Paragon HFS+。
+- **Paragon HFS+ for Windows 8/8.1 Free Edition 的安装两个坑：** MSI 的 `WithSerialNumber` 属性要改成 `No` 跳过序列号；默认安装目录带两个尾空格导致 DIFxApp “no driver packages found”，要加 `INSTALLDIR=C:\\ParagonHFS\\`。
+
+## 相关仓库 / Acknowledgements
+
+同一个作者的另两台黑苹果（文档结构与写法参考了它们）：
+
+- [Hackintosh-EFI-Lenovo-Legion-R7000-2020-Legion5-15ARH05-Ryzen-7-4800H](https://github.com/Emilelu/Hackintosh-EFI-Lenovo-Legion-R7000-2020-Legion5-15ARH05-Ryzen-7-4800H)
+- [Hackintosh-EFI-HP-15s-dy0xxx](https://github.com/Emilelu/Hackintosh-EFI-HP-15s-dy0xxx)
+
+以及用到的上游资料：Acidanthera OpenCorePkg、Dortania OpenCore Guide、tonymacx86 论坛的串口/El Capitan 安装讨论、eclecticlight 的 RT2870 黑名单记录等，链接见 docs/09。
+
+## 目录
+
+```
+.
+├── README.md
+├── CHANGELOG.md
+├── LICENSE
+├── docs/
+│   ├── 00-总览与路线.md
+│   ├── 01-硬件与磁盘布局.md
+│   ├── 02-从LegacyBIOS到OpenCore.md
+│   ├── 03-OpenCore配置详解.md
+│   ├── 04-macOS-Lion-10.7.md
+│   ├── 05-macOS-ElCapitan-10.11.md
+│   ├── 06-Windows多系统.md
+│   ├── 07-踩坑速查表.md
+│   ├── 08-后续路线图.md
+│   ├── 09-日志与参考资料.md
+│   └── 10-从零重建SOP.md
+└── configs/
+    ├── README.md
+    ├── oc-config-lion-working.plist                 # 2026-12-19 00:04 实测能启动 Lion
+    ├── oc-config-elcapitan-last-written.plist       # 最后一次写进 ESP 的 10.11 尝试版（nv_disable=1 + 串口 Block）
+    └── oc-config-elcapitan-no-nvdisable.plist       # 去掉 nv_disable 的 10.11 版（灰底+彩虹圈那次）
+```
+
+## 免责 / 注意
+
+- 所有操作都在作者自己的机器上完成；仓库内容仅作技术记录。不同批次 E43A 的 BIOS、屏、网卡可能不同，请自行核对。
+- configs 里的 SMBIOS 序列号、MLB、ROM 都是**占位值**，不是可用于 Apple 服务的身份；不要拿它登录 iMessage 等。
+- 不要长期把网卡固定在 100M Half Duplex，那只是诊断用绕行；正确终态是 Auto ↔ Auto。

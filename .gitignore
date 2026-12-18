@@ -1,0 +1,25 @@
+# 大文件 / 本地产物一律不入库
+*.dmg
+*.iso
+*.img
+*.vmdk
+*.vhd
+*.vhdx
+*.zip
+*.7z
+*.rar
+*.tar
+*.gz
+*.xz
+*.bin
+*.exe
+*.msi
+*.kext/
+*.efi
+*.aml
+*.icns
+*.pdf
+.DS_Store
+Thumbs.db
+__pycache__/
+*.log
