@@ -30,14 +30,14 @@
 |:---|:---:|:---|
 | OpenDuet + OpenCore 1.0.8 引导 | ✅ | Legacy BIOS 上进 OpenCore 菜单，能选各条目 |
 | macOS Lion 10.7.3 (p3) | ✅ 能进系统 | 12/19 00:04 启动成功；`Kernel->Block` 拦住 RT2870；fsck 根因是卷头 unclean 位（0x100）未置，待处理（docs/11） |
-| macOS El Capitan 10.11.6 (p11) / Yosemite 10.10 安装器 | ⚠️ 未完成 | 10.11 已过 UHCI panic / imageboot / 串口，停在“灰底 + 指针/彩虹圈”；10.10 也灰底。尚未找到单一 OC 配置根因（docs/11 §1） |
+| macOS El Capitan 10.11.6 (p11) / Yosemite 10.10 安装器 | ⏳ kext 已换 | 10.10/10.11 灰底；审计发现启用的 FakeSMC 3.5.6 要求 10.13，已换 3.5.3（10.7+）；待重启验证 |
 | Windows 8.1 (p2) | ✅ 主力维护系统 | 可远程 WMI 维护；驱动、HFS+ 读写、RDP 等已配 |
-| Windows 8 (p9) | ⏳ 已处理待验证 | 12/16 `0x7A`+`0xC000000E`；12/20 禁用新增的 Lenovo `ACPIVPC` 驱动（Start=4、文件改名），需重启验证 |
+| Windows 8 (p9) | ❌ 未解决 | 旧 `0x7A` dump 未加载 AcpiVpc，ACPIVPC 禁用已回退；需新 dump/更进一步排查（docs/11） |
 | Windows 11 (p5) | ⏳ 已处理待验证 | 发现 SYSTEM `Setup` 仍是 OOBEInProgress=1 + RunOnce DrvInject + defaultuser0 自动登录残留；已清除，待登录验证 |
 | Windows 10 / 7 (p6/p7) | ✅ 已安装 | 细节见 docs/06 |
-| Windows Vista (p8) | ⏳ 已处理待验证 | 根因：注册表/用户 hive 仍指向旧系统盘 `D:\...`（实际自己的盘是 H:）；已把 SOFTWARE/SYSTEM/NTUSER 的 D:\ 值改 H:\，待重启验证 |
-| Windows XP (p4) | ⛔ 当前路线走不通 | XP 是 x86（0x014C），OpenDuet/quibble 是 x64；Quibble 上游也不支持 x64 宿主引导 32 位 Windows。不是 OC 条目可修（docs/11） |
-| Longhorn 5231 (p12) | ⏳ 已处理待验证 | BCD 原缺继承/完整性键；已加 nointegritychecks/testsigning/inherit/locale/nx/bootmenupolicy Legacy |
+| Windows Vista (p8) | ⏳ 追加修复待验证 | 盘符 D→H 已改；post-boot 查得 `ImageState=GENERALIZE_RESEAL_TO_OOBE` 且 Panther\Unattend.xml 仍在、Userinit 双份 → 已改 COMPLETE/移走 Unattend/去重 |
+| Windows XP (p4) | ⏳ 改路线 | x86 XP 与 x64 quibble 不匹配；用户同意改用 XP x64，待安装 |
+| Longhorn 5231 (p12) | ⏳ 已改指签名 loader | BCD path 改为 System32\Boot\winload.efi（6.0.6002.18005 已签名）；原 path 是无签名 5384.4 |
 | Lion 背光 / 慢启动 | ⚠️ | 未解；详见 docs/04 |
 
 ## 几条硬经验（详细在 docs 里）
