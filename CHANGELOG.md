@@ -25,3 +25,9 @@
 - Longhorn：BCD path 指向 `System32\Boot\winload.efi`（签名 6.0.6002.18005），不再用 System32 里未签名的 5384.4。
 - macOS：审计 EFI Kexts；FakeSMC 3.5.6（最低 10.13）替换为 3.5.3 release 242（最低 10.7）；VoodooPS2 2.3.7 / VoodooInput 1.1.6 可按 release note 支持 10.10+。
 - XP：用户同意改用 64 位 XP，待安装。
+
+## 2026-12-21 01:20–01:40 — Win8 蓝屏回滚 8.1 全量驱动注入
+
+- 证实在 12-18 10:35/10:37 对 H: 运行了 `DISM /add-driver /driver:C:\Windows\System32\DriverStore\FileRepository /recurse`，Win8 的 OEM 驱动 INF 从 1 个变成 651 个（650 个 10:36–10:40 新建）；同一操作 10:45 也注入了 F:（Win7，488 个新包）。
+- 用 DISM /Remove-Driver 删除 Win8 oem1–oem651 共 650 个包，只保留原有 oem0.inf；把 31 个被 PnP 覆盖成 6.3.9600 的 System32\drivers\*.sys 从 DriverStore 中 6.2.8400.0 原件恢复，6.3 残留归零。备份/日志在 C:\Windows\Temp\pre_fix_20261221\h_drivers_63_backup 与 h_*rollback*.log。
+- F: 的同类注入未动。Win8 仍待一次重启验证。
