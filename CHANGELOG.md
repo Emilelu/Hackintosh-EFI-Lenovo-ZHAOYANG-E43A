@@ -11,3 +11,9 @@
   - 踩坑速查表、后续路线图、日志与参考资料
 - 新增三份 config 文本快照：Lion working、El Capitan last-written（next5）、El Capitan no-nvdisable（next6）。
 - 仓库不包含任何二进制/镜像（遵守“不要有大文件”）。
+
+## 2026-12-20 — 远端复核与修复（不重启）
+
+- 新增 `docs/11-20261220-远端复核与修复.md`，以 192.168.2.8 实机 WMI/SMB 检查为准，覆盖旧摘要里与现状冲突的描述。
+- Vista：修复 D:\ -> H:\ 盘符残留（SOFTWARE/SYSTEM/Administrator NTUSER）；Win11：清 OOBE 残留/自动登录/RunOnce DrvInject；Win8：禁用 ACPIVPC 驱动；Longhorn BCD 补 nointegritychecks 等键。
+- 结论更新：Quibble x64 不能启动 32 位 XP（非配置问题）；Lion fsck 根因是 HFS+ 卷头 0x100 位缺失（未写入成功）；10.10/10.11 灰底问题未解。

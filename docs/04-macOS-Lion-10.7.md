@@ -1,5 +1,8 @@
 # 04 · macOS Lion 10.7.3
 
+> **2026-12-20**：fsck 根因已定位为 HFS+ 卷头 attributes=0x00200080 缺 unmounted 位 0x100（主/备卷头）；fsck_hfs 与 .real MD5 相同未被掉包。详见 docs/11。
+
+
 > 分区 p3（20GB，卷名 `Hackintosh`）。Darwin 11.3.0（`xnu-1699.24.23~1/RELEASE_X86_64`）。2026-12-19 00:04:18 启动成功，00:05:32 SSH 22 通。
 
 ## 1. 当前状态一览

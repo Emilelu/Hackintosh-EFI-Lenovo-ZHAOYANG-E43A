@@ -21,21 +21,24 @@
 | [docs/08-后续路线图.md](./docs/08-后续路线图.md) | 解冻后的优先级和具体下手步骤 |
 | [docs/09-日志与参考资料.md](./docs/09-日志与参考资料.md) | 关键日志原文、参考链接、校验值 |
 | [docs/10-从零重建SOP.md](./docs/10-从零重建SOP.md) | 如果从空白盘重来一遍：分区 → Win8.1 → OpenDuet/OpenCore → 多 Windows → Lion → El Capitan 的顺序与验收清单 |
+| [docs/11-20261220-远端复核与修复.md](./docs/11-20261220-远端复核与修复.md) | **最新（2026-12-20）实机复核与修复**：Vista 盘符、Win11 OOBE/RunOnce、Win8 AcpiVpc、Longhorn BCD、Quibble/XP 架构结论、Lion fsck 卷头位；与旧记录不一致处以本篇为准 |
 | [configs/README.md](./configs/README.md) | 三份 OpenCore config 快照的差别与用途 |
 
-## 当前状态摘要（2026-12-19 03:30）
+## 当前状态摘要（2026-12-20 远端复核；详见 docs/11）
 
 | 目标 | 状态 | 说明 |
 |:---|:---:|:---|
 | OpenDuet + OpenCore 1.0.8 引导 | ✅ | Legacy BIOS 上进 OpenCore 菜单，能选各条目 |
-| macOS Lion 10.7.3 (p3) | ✅ 能进系统 | 00:04:18 启动，00:05:32 SSH 22 通；`Kernel->Block` 干掉了 RT2870 刷屏 |
-| macOS El Capitan 10.11.6 (p11) 安装器 | ⚠️ 未完成 | 已过 UHCI panic / imageboot / 串口；停在“灰底 + 指针 + 彩虹圈”，安装器界面未出现 |
+| macOS Lion 10.7.3 (p3) | ✅ 能进系统 | 12/19 00:04 启动成功；`Kernel->Block` 拦住 RT2870；fsck 根因是卷头 unclean 位（0x100）未置，待处理（docs/11） |
+| macOS El Capitan 10.11.6 (p11) / Yosemite 10.10 安装器 | ⚠️ 未完成 | 10.11 已过 UHCI panic / imageboot / 串口，停在“灰底 + 指针/彩虹圈”；10.10 也灰底。尚未找到单一 OC 配置根因（docs/11 §1） |
 | Windows 8.1 (p2) | ✅ 主力维护系统 | 可远程 WMI 维护；驱动、HFS+ 读写、RDP 等已配 |
-| Windows 11 / 10 / 7 / 8 | ✅ 已安装 | 细节见 06；部分账户/OOBE 仍待处理 |
-| Windows Vista (p8) | ⚠️ | 可装、登录/账户问题未解 |
-| Windows XP (p4) | ⚠️ | boot.ini 已改；无 CSM 无法引导（Quibble 失败，混合 MBR 失败） |
-| Longhorn 5231 (p12) | ⚠️ | BCD 在；ntoskrnl.exe / ci.dll 已补；未测试 |
-| Lion 背光 / 慢启动 / fsck | ⚠️ | 均未解；详见 docs/04 |
+| Windows 8 (p9) | ⏳ 已处理待验证 | 12/16 `0x7A`+`0xC000000E`；12/20 禁用新增的 Lenovo `ACPIVPC` 驱动（Start=4、文件改名），需重启验证 |
+| Windows 11 (p5) | ⏳ 已处理待验证 | 发现 SYSTEM `Setup` 仍是 OOBEInProgress=1 + RunOnce DrvInject + defaultuser0 自动登录残留；已清除，待登录验证 |
+| Windows 10 / 7 (p6/p7) | ✅ 已安装 | 细节见 docs/06 |
+| Windows Vista (p8) | ⏳ 已处理待验证 | 根因：注册表/用户 hive 仍指向旧系统盘 `D:\...`（实际自己的盘是 H:）；已把 SOFTWARE/SYSTEM/NTUSER 的 D:\ 值改 H:\，待重启验证 |
+| Windows XP (p4) | ⛔ 当前路线走不通 | XP 是 x86（0x014C），OpenDuet/quibble 是 x64；Quibble 上游也不支持 x64 宿主引导 32 位 Windows。不是 OC 条目可修（docs/11） |
+| Longhorn 5231 (p12) | ⏳ 已处理待验证 | BCD 原缺继承/完整性键；已加 nointegritychecks/testsigning/inherit/locale/nx/bootmenupolicy Legacy |
+| Lion 背光 / 慢启动 | ⚠️ | 未解；详见 docs/04 |
 
 ## 几条硬经验（详细在 docs 里）
 
