@@ -1,5 +1,7 @@
 # 02 · 从 Legacy BIOS 到 OpenDuet + OpenCore
 
+> **状态说明（2026-12-21 19:35）**：本文是历史记录，部分状态已过时；当前状态以 [README](../README.md) 与 [docs/16](./16-20261221-全硬件驱动v3.md) 为准。
+
 ## 1. 为什么需要“模拟 EFI”
 
 E43A 是纯 Legacy BIOS 机器：没有原生 UEFI，BIOS 只认 MBR 引导扇区。而现代 macOS 的 `boot.efi`、OpenCore、Windows 的一些启动路径都需要 UEFI 环境。
