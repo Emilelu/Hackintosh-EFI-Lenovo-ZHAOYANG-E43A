@@ -89,3 +89,9 @@
 - 上游确认 XP x64 仍不能由 Quibble/无 CSM 的 OpenDuet 直接启动。改走 OpenCore OpenLegacyBoot：混合 MBR（XP slot0 + 原 EE），ESP 放 OpenCoreXP64BootApp.efi（OpenCore.efi 的 PE subsystem 10→16 + 绕过 previous-image 检查的副本），BCD 新增 {52e6da52-…} 指向它（device S:, osdevice N:），displayorder 加末位。未改 v5 config。
 - Longhorn 条目 {4bfedee1-…} 已从 BCD 删除，枚举确认 0；原 BCD raw 备份 C:\Windows\Temp\xp64_work\BCD.before_xp64_entry_20261221.rawbak。
 - 未重启：BCD→第二 OpenCore→legacy→PBR/NTLDR→XP 整链未实测；回滚见 docs/21。报告 docs/21。
+
+## 2026-12-22 01:00–01:15 — 首次统一重启失败并回滚到 v4
+
+- 首次选第一项 Windows → bootmgfw X64 Exception (#GP)；Lion 在 v5 下仍卡60秒后 panic；选 Windows (legacy) 卡住、强制重启后 boot0af error。
+- 根因指向 hybrid MBR（bootmgfw 早崩）+ OpenCore 选 legacy 把 XP 分区置 active；v5 Lion 改动有害。用户恢复原 MBR 后进回 8.1。
+- lead 回滚：config 从 v5 备份恢复为 v4 (B09C69C1…)，bcdedit 删除 XP 条目 {52e6da52…}；MBR 已与 mbr_before 一致；XP64 镜像留在 p4 无引导。见 docs/22。
