@@ -52,3 +52,9 @@
 - OpenCore 默认识别 10.11/10.10 分区，删除自加的两个重复条目；停用旧 Install/Yosemite Env；保留 Lion 条目。
 - 删除 Quibble/XP：config 的 Entries/Tools + ESP `EFI/Quibble`、`OC/Tools/Quibble`、`freeldr.ini`、`font.ttf`。
 - 新 config `configs/oc-config-postinstall-v2-20261221.plist`（md5 f080c03a…）；发现 10.11 `AppleUSBEHCIPCI` 对 MacBookPro6,1 只放行 PRT1（端口限制），USB 修复需另做。
+
+## 2026-12-21 19:32 — 全硬件驱动 v3（10.10.5 / 10.11.6）
+
+- 新 config `configs/oc-config-postinstall-v3-hardware-20261221.plist`（md5 a8207a7d…，ocvalidate 0）写入 ESP，备份 config.plist.bak_before_v3_hardware_20261221。
+- USB 10.11：ACPI Patch EHC1→EH01/EHC2→EH02 + USBInjectAll 0.7.6（MinKernel 15）；UHCI Block 保持（否则 AppleUSBUHCIPCI panic）；VoodooPS2 4 PlugIns（VoodooInput/Keyboard/Mouse/Trackpad，MinKernel 14）。
+- 全硬件：AppleHDADisabler+VoodooHDA 启、MinKernel→14；Lilu 1.7.2 + ECEnabler 1.0.6 + ACPIBatteryManager 1.90.1（停用旧 1.0）；BCM5722D 2.3.7（BCM5784M 14e4:1698）。新 kext 5 个已放 ESP\OC\Kexts。

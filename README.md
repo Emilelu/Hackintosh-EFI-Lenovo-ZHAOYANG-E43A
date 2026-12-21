@@ -26,26 +26,25 @@
 | [docs/13-20261221-IPv4共享与Clash-TUN兼容.md](./docs/13-20261221-IPv4共享与Clash-TUN兼容.md) | E43A 经 R7000 的 IPv4 共享 + 走 Clash TUN；Wi-Fi 开 forwarding 导致 TUN 回环的根因与修法 |
 | [docs/14-20261221-安装后OC配置.md](./docs/14-20261221-安装后OC配置.md) | 10.11/10.10 安装后配置：去 nv_disable、关 UHCI Block 恢复 USB、新增两个正式 boot.efi 条目 |
 | [docs/15-20261221-安装后修正与清理.md](./docs/15-20261221-安装后修正与清理.md) | v2 配置：恢复 UHCI Block（10.11 再次 panic）、去重复的 10.11/10.10 自定义条目、删 Quibble/XP；10.11 USB 端口限制线索 |
+| [docs/16-20261221-全硬件驱动v3.md](./docs/16-20261221-全硬件驱动v3.md) | **当前生效** v3：ACPI EHC1/EHC2 改名 + USBInjectAll；VoodooPS2 4 插件；VoodooHDA/AppleHDADisabler；Lilu+ECEnabler+ACPIBatteryManager 1.90.1；BCM5722D 2.3.7 |
 | [configs/README.md](./configs/README.md) | 三份 OpenCore config 快照的差别与用途 |
 
-## 当前状态摘要（2026-12-20 远端复核；详见 docs/11）
+## 当前状态摘要（2026-12-21 19:35；以 docs/16 为准，docs/11–15 为历史）
 
 | 目标 | 状态 | 说明 |
 |:---|:---:|:---|
-| OpenDuet + OpenCore 1.0.8 引导 | ✅ | Legacy BIOS 上进 OpenCore 菜单，能选各条目 |
-| macOS Lion 10.7.3 (p3) | ✅ 能进系统 | 12/19 00:04 启动成功；`Kernel->Block` 拦住 RT2870；fsck 根因是卷头 unclean 位（0x100）未置，待处理（docs/11） |
-| macOS El Capitan 10.11.6 (p11) / Yosemite 10.10 安装器 | ⏳ kext 已换 | 10.10/10.11 灰底；审计发现启用的 FakeSMC 3.5.6 要求 10.13，已换 3.5.3（10.7+）；待重启验证 |
-| Windows 8.1 (p2) | ✅ 主力维护系统 | 可远程 WMI 维护；驱动、HFS+ 读写、RDP 等已配 |
-| Windows 8 (p9) | ⏳ 驱动回滚完待验证 | 12/18 被注入 650 个 8.1 驱动包（oem1–651），31 个 System32\drivers 文件被换成 6.3 版；已全部删除/还原为 6.2.8400，见 docs/11 §7 |
-| Windows 11 (p5) | ⏳ 已处理待验证 | 发现 SYSTEM `Setup` 仍是 OOBEInProgress=1 + RunOnce DrvInject + defaultuser0 自动登录残留；已清除，待登录验证 |
-| Windows 10 (p6) / Windows 7 (p7) | ⚠️ Win7 同样被注入驱动 | Win7 在 12/18 被灌入 488 个 8.1 驱动包（oem 共 497），尚未回滚；待 Win8 验证有效后处理（docs/11 §7） |
-| Windows Vista (p8) | ⏳ 追加修复待验证 | 盘符 D→H 已改；post-boot 查得 `ImageState=GENERALIZE_RESEAL_TO_OOBE` 且 Panther\Unattend.xml 仍在、Userinit 双份 → 已改 COMPLETE/移走 Unattend/去重 |
-| Windows XP (p4) | ⏳ 改路线 | x86 XP 与 x64 quibble 不匹配；用户同意改用 XP x64，待安装 |
-| Longhorn 5231 (p12) | ⏳ 已改指签名 loader | BCD path 改为 System32\Boot\winload.efi（6.0.6002.18005 已签名）；原 path 是无签名 5384.4 |
-| Lion 背光 / 慢启动 | ⚠️ | 未解；详见 docs/04 |
+| OpenDuet + OpenCore 1.0.8 引导 | ✅ | Legacy BIOS 进 OpenCore 菜单 |
+| macOS Lion 10.7.3 (p3) | ✅ 能进 | 旧记录（docs/04） |
+| macOS El Capitan 10.11.6 (p11) | ⏳ 已安装，v3 配置待重启验证 | 10.11.6 (15G31)。UHCI Block 保持；ACPI EHC1/EHC2→EH01/EH02 + USBInjectAll 修 USB 端口限制；VoodooPS2 4 PlugIns 修触摸板；声卡/电池/有线见 docs/16 |
+| macOS Yosemite 10.10.5 (p13) | ⏳ 已安装，v3 配置待重启验证 | 10.10.5 (14F27)；同一份 v3 config（Kernel->Add MinKernel 14.0.0 覆盖） |
+| Windows 8.1 (p2) | ✅ 主力维护系统 | WMI 192.168.1.2 可用；RDP/HFS+ 已配 |
+| Windows 8 (p9) / 11 (p5) / 10 (p6) / 7 (p7) | ⏳ 待验证 / 部分待修 | 详见 docs/11、CHANGELOG |
+| Windows Vista (p8) | 🔁 换镜像待装 | 原镜像服务异常；已选 Windows Vista SP2 Final Lite Edition x86 699.5MiB（候选 A） |
+| Windows XP (p4) | ❌ 已放弃 | Quibble/XP 相关条目和 ESP 文件 12-21 19:06 删除 |
+| Longhorn 5231 (p12) | ⏳ | 见 docs/11 |
+| Lion 背光 / 慢启动 | ⚠️ | 未解（docs/04） |
 
-> 2026-12-21 补充：R7000 ↔ E43A 网线直连 1Gbps 已调通；旧 WinNAT/路由已清，见 docs/12。
-
+> 2026-12-21：R7000↔E43A 直连 1Gbps + IPv4 共享/Clash TUN 兼容已调通（docs/12–13）；10.11/10.10 已安装；当前生效 config = `configs/oc-config-postinstall-v3-hardware-20261221.plist`（md5 a8207a7d…）；详见 docs/16。
 ## 几条硬经验（详细在 docs 里）
 
 - **不修改系统 kext 文件；一律走 OpenCore `Kernel->Block` / `Kernel->Patch`。** 历史上对 `IOGraphicsFamily` 与 `RT2870USBWirelessDriver` 做过文件层操作，均已回滚或用 Block 取代。OpenCore 的 Block 在 kernelcache 之前生效，可以挡住“kernelcache 里还有旧 kext”的问题。
