@@ -39,3 +39,9 @@
 ## 2026-12-21 18:20 — E43A 共享上网 + Clash TUN 兼容
 
 - 新增 `docs/13-20261221-IPv4共享与Clash-TUN兼容.md`：`E43A-Direct` WinNAT（192.168.1.0/24）+ Ethernet Forwarding Enabled；**Wi-Fi IPv4 Forwarding 必须 Disabled**（否则 Windows tcpip.sys 忽略 IP_UNICAST_IF 导致 mihomo 出站回环 TUN、全机断网，clash-verge-rev#8117 / mihomo#3581）；Ethernet metric 恢复 500。验证 E43A 经 TUN 上网（清华 100MB 2.5s=40MB/s）、直连 97.3MB/s、Cloudflare 限制约 10MB/s 的来源。
+
+## 2026-12-21 18:50 — 安装后 OC 配置（10.11.6 / 10.10.5 已装到 p11/p13）
+
+- 新增 `configs/oc-config-postinstall-20261221.plist`（md5 201716ab…，ocvalidate 通过）并写入 ESP。
+- 去 `nv_disable=1` 恢复 NVIDIA；关 UHCI 两条 Block 恢复 USB；停用旧 Install/Yosemite Env 条目，新增 `El Capitan 10.11`（p11）与 `Yosemite 10.10`（p13）的 `/System/Library/CoreServices/boot.efi` 条目。
+- 待验证：10.11 UHCI panic 是否回来（若回来需 Kernel->Patch），触摸板 VoodooPS2 是否加载。

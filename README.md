@@ -24,6 +24,7 @@
 | [docs/11-20261220-远端复核与修复.md](./docs/11-20261220-远端复核与修复.md) | **最新（2026-12-20）实机复核与修复**：Vista 盘符、Win11 OOBE/RunOnce、Win8 AcpiVpc、Longhorn BCD、Quibble/XP 架构结论、Lion fsck 卷头位；与旧记录不一致处以本篇为准 |
 | [docs/12-20261221-直连网络与残留NAT清理.md](./docs/12-20261221-直连网络与残留NAT清理.md) | 2026-12-21：R7000↔E43A 网线直连 1Gbps；清旧 WinNAT（OldPC/R3-WAN）、旧 IP 192.168.137.1、旧路由 192.168.137.2，双向 ping 通 |
 | [docs/13-20261221-IPv4共享与Clash-TUN兼容.md](./docs/13-20261221-IPv4共享与Clash-TUN兼容.md) | E43A 经 R7000 的 IPv4 共享 + 走 Clash TUN；Wi-Fi 开 forwarding 导致 TUN 回环的根因与修法 |
+| [docs/14-20261221-安装后OC配置.md](./docs/14-20261221-安装后OC配置.md) | 10.11/10.10 安装后配置：去 nv_disable、关 UHCI Block 恢复 USB、新增两个正式 boot.efi 条目 |
 | [configs/README.md](./configs/README.md) | 三份 OpenCore config 快照的差别与用途 |
 
 ## 当前状态摘要（2026-12-20 远端复核；详见 docs/11）
