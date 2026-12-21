@@ -30,6 +30,7 @@
 | [docs/17-20261221-Vista换镜像.md](./docs/17-20261221-Vista换镜像.md) | Vista 换 Windows Vista Ultimate SP2 x64 Lite：DISM 应用 G:、BCD 修 path、旧驱动备份 G:\VistaDrivers |
 | [docs/18-20261221-安装后实测问题与v4.md](./docs/18-20261221-安装后实测问题与v4.md) | **实测反馈 + v4**：FadtEnableReset、OC 文件日志、kext-dev-mode=1；10.11 静态 IP；Vista Lite D→H 路径修复；诊断脚本 |
 | [docs/19-20261221-Lion遗留问题专项报告.md](./docs/19-20261221-Lion遗留问题专项报告.md) | **Lion 专项**：fsck 卷头位已设（勿再碰 L:）、60s 慢启动根因 DummyPowerManagement、IOGraphicsFamily Lion-only Kernel Patch 候选；v5 已写 ESP 待重启 |
+| [docs/20-20261221-Vista-Lite路径修复复核.md](./docs/20-20261221-Vista-Lite路径修复复核.md) | Vista Lite 路径修复复核：全 hive 0 个 D:\ 残留，Userinit 单值，BCD 条目完好；待重启 OOBE 验证 |
 | [configs/README.md](./configs/README.md) | 三份 OpenCore config 快照的差别与用途 |
 
 ## 当前状态摘要（2026-12-21 19:35；以 docs/16 为准，docs/11–15 为历史）
