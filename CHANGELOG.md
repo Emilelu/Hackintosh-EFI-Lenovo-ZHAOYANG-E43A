@@ -45,3 +45,10 @@
 - 新增 `configs/oc-config-postinstall-20261221.plist`（md5 201716ab…，ocvalidate 通过）并写入 ESP。
 - 去 `nv_disable=1` 恢复 NVIDIA；关 UHCI 两条 Block 恢复 USB；停用旧 Install/Yosemite Env 条目，新增 `El Capitan 10.11`（p11）与 `Yosemite 10.10`（p13）的 `/System/Library/CoreServices/boot.efi` 条目。
 - 待验证：10.11 UHCI panic 是否回来（若回来需 Kernel->Patch），触摸板 VoodooPS2 是否加载。
+
+## 2026-12-21 19:05 — 安装后 v2 配置修正 + Quibble 清理
+
+- 10.11 取消 UHCI Block 后再次 `AppleUSBUHCIPCI` panic → 恢复两条 Block；去 `nv_disable` 保留。
+- OpenCore 默认识别 10.11/10.10 分区，删除自加的两个重复条目；停用旧 Install/Yosemite Env；保留 Lion 条目。
+- 删除 Quibble/XP：config 的 Entries/Tools + ESP `EFI/Quibble`、`OC/Tools/Quibble`、`freeldr.ini`、`font.ttf`。
+- 新 config `configs/oc-config-postinstall-v2-20261221.plist`（md5 f080c03a…）；发现 10.11 `AppleUSBEHCIPCI` 对 MacBookPro6,1 只放行 PRT1（端口限制），USB 修复需另做。
