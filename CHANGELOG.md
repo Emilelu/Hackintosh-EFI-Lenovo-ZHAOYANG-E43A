@@ -35,3 +35,7 @@
 ## 2026-12-21 17:40 — 直连网络与残留 NAT 清理
 
 - R7000 ↔ E43A 网线直连（1 Gbps）后两边 ping 不通：清掉旧 WinNAT `OldPC`/`R3-WAN`、Ethernet 旧 IP `192.168.137.1`、旧持久路由 `192.168.1.0/24 → 192.168.137.2`、关 Forwarding；补 `192.168.1.0/24` on-link 路由（含 persistent）；加入站 ICMPv4 allow 规则。双向 ping 通（`192.168.1.1 ↔ 192.168.1.2`）。新增 `docs/12-20261221-直连网络与残留NAT清理.md`。
+
+## 2026-12-21 18:20 — E43A 共享上网 + Clash TUN 兼容
+
+- 新增 `docs/13-20261221-IPv4共享与Clash-TUN兼容.md`：`E43A-Direct` WinNAT（192.168.1.0/24）+ Ethernet Forwarding Enabled；**Wi-Fi IPv4 Forwarding 必须 Disabled**（否则 Windows tcpip.sys 忽略 IP_UNICAST_IF 导致 mihomo 出站回环 TUN、全机断网，clash-verge-rev#8117 / mihomo#3581）；Ethernet metric 恢复 500。验证 E43A 经 TUN 上网（清华 100MB 2.5s=40MB/s）、直连 97.3MB/s、Cloudflare 限制约 10MB/s 的来源。
