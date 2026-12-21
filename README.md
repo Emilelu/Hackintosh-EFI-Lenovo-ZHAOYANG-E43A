@@ -74,22 +74,21 @@
 ├── CHANGELOG.md
 ├── LICENSE
 ├── docs/
-│   ├── 00-总览与路线.md
-│   ├── 01-硬件与磁盘布局.md
-│   ├── 02-从LegacyBIOS到OpenCore.md
-│   ├── 03-OpenCore配置详解.md
-│   ├── 04-macOS-Lion-10.7.md
-│   ├── 05-macOS-ElCapitan-10.11.md
-│   ├── 06-Windows多系统.md
-│   ├── 07-踩坑速查表.md
-│   ├── 08-后续路线图.md
-│   ├── 09-日志与参考资料.md
-│   └── 10-从零重建SOP.md
+│   ├── 00-总览与路线.md … 10-从零重建SOP.md   # 基础记录（历史）
+│   ├── 11-20261220-远端复核与修复.md
+│   ├── 12-20261221-直连网络与残留NAT清理.md
+│   ├── 13-20261221-IPv4共享与Clash-TUN兼容.md
+│   ├── 14-20261221-安装后OC配置.md          # v1（已推翻，历史）
+│   ├── 15-20261221-安装后修正与清理.md      # v2（已被 v3 取代）
+│   └── 16-20261221-全硬件驱动v3.md          # ★ 当前生效
 └── configs/
     ├── README.md
-    ├── oc-config-lion-working.plist                 # 2026-12-19 00:04 实测能启动 Lion
-    ├── oc-config-elcapitan-last-written.plist       # 最后一次写进 ESP 的 10.11 尝试版（nv_disable=1 + 串口 Block）
-    └── oc-config-elcapitan-no-nvdisable.plist       # 去掉 nv_disable 的 10.11 版（灰底+彩虹圈那次）
+    ├── oc-config-postinstall-v3-hardware-20261221.plist   # ★ 当前生效
+    ├── oc-config-postinstall-v2-20261221.plist
+    ├── oc-config-postinstall-20261221.plist
+    ├── oc-config-lion-working.plist
+    ├── oc-config-elcapitan-last-written.plist
+    └── oc-config-elcapitan-no-nvdisable.plist
 ```
 
 ## 免责 / 注意
