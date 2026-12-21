@@ -58,3 +58,9 @@
 - 新 config `configs/oc-config-postinstall-v3-hardware-20261221.plist`（md5 a8207a7d…，ocvalidate 0）写入 ESP，备份 config.plist.bak_before_v3_hardware_20261221。
 - USB 10.11：ACPI Patch EHC1→EH01/EHC2→EH02 + USBInjectAll 0.7.6（MinKernel 15）；UHCI Block 保持（否则 AppleUSBUHCIPCI panic）；VoodooPS2 4 PlugIns（VoodooInput/Keyboard/Mouse/Trackpad，MinKernel 14）。
 - 全硬件：AppleHDADisabler+VoodooHDA 启、MinKernel→14；Lilu 1.7.2 + ECEnabler 1.0.6 + ACPIBatteryManager 1.90.1（停用旧 1.0）；BCM5722D 2.3.7（BCM5784M 14e4:1698）。新 kext 5 个已放 ESP\OC\Kexts。
+
+## 2026-12-21 20:16 — Vista 换 Windows Vista Ultimate SP2 x64 Lite
+
+- G: 格式化并 DISM 应用 `Windows Vista Lite x64.iso`（1.58GB，md5 26760286…，Index 1）→ exit 0；BCD Vista 条目 path 改回 `\Windows\system32\winload.efi`、description 改 `Microsoft Windows Vista Lite x64`。
+- 原 DriverStore 备份 `I:\VistaLite\old_driverstore` → 复制 `G:\VistaDrivers`（DISM 6.3 不支持 Vista 离线 Add-Driver，exit 50）。
+- 先试的 x86 Lite 只有 winload.exe 不能配 UEFI 链（放弃）。详见 docs/17。

@@ -27,6 +27,7 @@
 | [docs/14-20261221-安装后OC配置.md](./docs/14-20261221-安装后OC配置.md) | 10.11/10.10 安装后配置：去 nv_disable、关 UHCI Block 恢复 USB、新增两个正式 boot.efi 条目 |
 | [docs/15-20261221-安装后修正与清理.md](./docs/15-20261221-安装后修正与清理.md) | v2 配置：恢复 UHCI Block（10.11 再次 panic）、去重复的 10.11/10.10 自定义条目、删 Quibble/XP；10.11 USB 端口限制线索 |
 | [docs/16-20261221-全硬件驱动v3.md](./docs/16-20261221-全硬件驱动v3.md) | **当前生效** v3：ACPI EHC1/EHC2 改名 + USBInjectAll；VoodooPS2 4 插件；VoodooHDA/AppleHDADisabler；Lilu+ECEnabler+ACPIBatteryManager 1.90.1；BCM5722D 2.3.7 |
+| [docs/17-20261221-Vista换镜像.md](./docs/17-20261221-Vista换镜像.md) | Vista 换 Windows Vista Ultimate SP2 x64 Lite：DISM 应用 G:、BCD 修 path、旧驱动备份 G:\VistaDrivers |
 | [configs/README.md](./configs/README.md) | 三份 OpenCore config 快照的差别与用途 |
 
 ## 当前状态摘要（2026-12-21 19:35；以 docs/16 为准，docs/11–15 为历史）
@@ -39,7 +40,7 @@
 | macOS Yosemite 10.10.5 (p13) | ⏳ 已安装，v3 配置待重启验证 | 10.10.5 (14F27)；同一份 v3 config（Kernel->Add MinKernel 14.0.0 覆盖） |
 | Windows 8.1 (p2) | ✅ 主力维护系统 | WMI 192.168.1.2 可用；RDP/HFS+ 已配 |
 | Windows 8 (p9) / 11 (p5) / 10 (p6) / 7 (p7) | ⏳ 待验证 / 部分待修 | 详见 docs/11、CHANGELOG |
-| Windows Vista (p8) | 🔁 换镜像待装 | 原镜像服务异常；已选 Windows Vista SP2 Final Lite Edition x86 699.5MiB（候选 A） |
+| Windows Vista (p8) | 🔁 已换 Windows Vista Lite x64，待启动验证 | 原镜像服务异常；已用 x64 Lite（md5 26760286…）重写 G:，BCD path=winload.efi，见 docs/17 |
 | Windows XP (p4) | ❌ 已放弃 | Quibble/XP 相关条目和 ESP 文件 12-21 19:06 删除 |
 | Longhorn 5231 (p12) | ⏳ | 见 docs/11 |
 | Lion 背光 / 慢启动 | ⚠️ | 未解（docs/04） |
@@ -80,7 +81,8 @@
 │   ├── 13-20261221-IPv4共享与Clash-TUN兼容.md
 │   ├── 14-20261221-安装后OC配置.md          # v1（已推翻，历史）
 │   ├── 15-20261221-安装后修正与清理.md      # v2（已被 v3 取代）
-│   └── 16-20261221-全硬件驱动v3.md          # ★ 当前生效
+│   ├── 16-20261221-全硬件驱动v3.md          # ★ 当前生效
+│   └── 17-20261221-Vista换镜像.md
 └── configs/
     ├── README.md
     ├── oc-config-postinstall-v3-hardware-20261221.plist   # ★ 当前生效
