@@ -73,3 +73,8 @@
 - Vista Lite 的 SOFTWARE/SYSTEM/DEFAULT 仍残留 D:\ 路径（3097+36 / 731 / 2）→ 全量换 H:\，移走 .LOG1/.LOG2；ImageState=UNDEPLOYABLE、OOBE 未跑完，待重启。
 - 新增 macOS 诊断 LaunchAgent（~/e43a_diag.sh → Desktop/e43a_diag.txt + e43a_ioreg.gz）收集 kextstat/ioreg/USB/网络状态。
 - 未改背光/无线（BCM4315、USB 148f:760b 均无驱动）；触摸板/USB 根因待诊断文件。
+
+## 2026-12-21 23:05 — Lion 遗留问题专项（v5）
+
+- lion-fix 完成：fsck 卷头主/备已写 0x80002100（须勿再访问 L:，否则 Paragon 重挂会清位）；60s 慢启动根因=DummyPowerManagement 全局生效，v5 用 Emulate MinKernel=14.0.0/MaxKernel=15.99.99 做 Lion-only 修复；新增 Lion-only IOGraphicsFamily Kernel->Patch（Find 11B→90 90）候选。
+- v5 config 已写 ESP（md5 a5664c0af4b4a28d72b2bfc73d7d493f，备份 config.plist.bak_before_v5_lion_20261221）。详见 docs/19。

@@ -28,7 +28,8 @@
 | [docs/15-20261221-安装后修正与清理.md](./docs/15-20261221-安装后修正与清理.md) | v2 配置：恢复 UHCI Block（10.11 再次 panic）、去重复的 10.11/10.10 自定义条目、删 Quibble/XP；10.11 USB 端口限制线索 |
 | [docs/16-20261221-全硬件驱动v3.md](./docs/16-20261221-全硬件驱动v3.md) | **当前生效** v3：ACPI EHC1/EHC2 改名 + USBInjectAll；VoodooPS2 4 插件；VoodooHDA/AppleHDADisabler；Lilu+ECEnabler+ACPIBatteryManager 1.90.1；BCM5722D 2.3.7 |
 | [docs/17-20261221-Vista换镜像.md](./docs/17-20261221-Vista换镜像.md) | Vista 换 Windows Vista Ultimate SP2 x64 Lite：DISM 应用 G:、BCD 修 path、旧驱动备份 G:\VistaDrivers |
-| [docs/18-20261221-安装后实测问题与v4.md](./docs/18-20261221-安装后实测问题与v4.md) | **最新实测反馈 + v4**：FadtEnableReset、OC 文件日志、kext-dev-mode=1；10.11 静态 IP；Vista Lite D→H 路径修复；诊断脚本 |
+| [docs/18-20261221-安装后实测问题与v4.md](./docs/18-20261221-安装后实测问题与v4.md) | **实测反馈 + v4**：FadtEnableReset、OC 文件日志、kext-dev-mode=1；10.11 静态 IP；Vista Lite D→H 路径修复；诊断脚本 |
+| [docs/19-20261221-Lion遗留问题专项报告.md](./docs/19-20261221-Lion遗留问题专项报告.md) | **Lion 专项**：fsck 卷头位已设（勿再碰 L:）、60s 慢启动根因 DummyPowerManagement、IOGraphicsFamily Lion-only Kernel Patch 候选；v5 已写 ESP 待重启 |
 | [configs/README.md](./configs/README.md) | 三份 OpenCore config 快照的差别与用途 |
 
 ## 当前状态摘要（2026-12-21 19:35；以 docs/16 为准，docs/11–15 为历史）
@@ -46,7 +47,7 @@
 | Longhorn 5231 (p12) | ⏳ | 见 docs/11 |
 | Lion 背光 / 慢启动 | ⚠️ | 未解（docs/04） |
 
-> 2026-12-21：R7000↔E43A 直连 1Gbps + IPv4 共享/Clash TUN 兼容已调通（docs/12–13）；10.11/10.10 已安装；当前生效 config = `configs/oc-config-postinstall-v4-hardware-20261221.plist`（md5 b09c69c1…，v3+3 项）；详见 docs/18。
+> 2026-12-21：R7000↔E43A 直连 1Gbps + IPv4 共享/Clash TUN 兼容已调通（docs/12–13）；10.11/10.10 已安装；当前生效 config = `configs/oc-config-postinstall-v5-lion-20261221.plist`（md5 a5664c0a…，v4+2 项 Lion 专用）；详见 docs/19。
 ## 几条硬经验（详细在 docs 里）
 
 - **不修改系统 kext 文件；一律走 OpenCore `Kernel->Block` / `Kernel->Patch`。** 历史上对 `IOGraphicsFamily` 与 `RT2870USBWirelessDriver` 做过文件层操作，均已回滚或用 Block 取代。OpenCore 的 Block 在 kernelcache 之前生效，可以挡住“kernelcache 里还有旧 kext”的问题。
