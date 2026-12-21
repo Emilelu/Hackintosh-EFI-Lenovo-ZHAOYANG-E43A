@@ -64,3 +64,12 @@
 - G: 格式化并 DISM 应用 `Windows Vista Lite x64.iso`（1.58GB，md5 26760286…，Index 1）→ exit 0；BCD Vista 条目 path 改回 `\Windows\system32\winload.efi`、description 改 `Microsoft Windows Vista Lite x64`。
 - 原 DriverStore 备份 `I:\VistaLite\old_driverstore` → 复制 `G:\VistaDrivers`（DISM 6.3 不支持 Vista 离线 Add-Driver，exit 50）。
 - 先试的 x86 Lite 只有 winload.exe 不能配 UEFI 链（放弃）。详见 docs/17。
+
+## 2026-12-21 22:00 — v3 实测反馈与 v4
+
+- 用户实测 v3：10.11/10.10 触摸板都不工作；10.11 USB 仍不可用；重启黑屏不复位；有线无线都不通；背光不能调；Vista Lite 首次启动报 invalid file paths。
+- v4（`configs/oc-config-postinstall-v4-hardware-20261221.plist`, md5 b09c69c1…）：FadtEnableReset=true；Misc.Debug.Target=0x43 写文件日志；boot-args 加 kext-dev-mode=1。
+- 10.11 BCM5722D 已加载且 link 1000M，但 Ethernet 是 DHCP 得 169.254 → 改静态 192.168.1.2/24，网关 .1；10.10 无 BCM 加载日志，先加 kext-dev-mode=1 并预建同一 Ethernet 服务。
+- Vista Lite 的 SOFTWARE/SYSTEM/DEFAULT 仍残留 D:\ 路径（3097+36 / 731 / 2）→ 全量换 H:\，移走 .LOG1/.LOG2；ImageState=UNDEPLOYABLE、OOBE 未跑完，待重启。
+- 新增 macOS 诊断 LaunchAgent（~/e43a_diag.sh → Desktop/e43a_diag.txt + e43a_ioreg.gz）收集 kextstat/ioreg/USB/网络状态。
+- 未改背光/无线（BCM4315、USB 148f:760b 均无驱动）；触摸板/USB 根因待诊断文件。

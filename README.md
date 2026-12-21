@@ -1,7 +1,7 @@
 # Hackintosh-EFI-Lenovo-ZHAOYANG-E43A
 
 > 联想昭阳 E43A 多系统黑苹果方案、实施记录与排错手册
-> 状态：🟢 **进行中**（2026-12-21）。Lion 10.7.3 可启动；El Capitan 10.11.6 与 Yosemite 10.10.5 已安装，当前在收尾全硬件驱动（详见 docs/16）。
+> 状态：🟢 **进行中**（2026-12-21）。Lion 10.7.3 可启动；El Capitan 10.11.6 与 Yosemite 10.10.5 已安装。v3 实测后仍有触摸板/10.11 USB/网络/背光/重启问题；v4 修正见 docs/18。
 > 本仓库是**实验记录仓库**，不是开箱即用的 EFI 发布包；按“不要有大文件”的约定，只收 Markdown、文本配置快照和校验值，**不含** OpenCore.efi、kext、AML、字体、壁纸、DMG/ISO、日志大包等二进制。
 
 这是一台 2009–2010 年代的联想昭阳 E43A（Core 2 Duo T4500 / 2GB / NVIDIA GT218 / Legacy BIOS）。目标是把它做成一台**能塞多少系统就塞多少系统**的多启动练习机：在 **OpenDuet 模拟 UEFI + OpenCore 1.0.8** 之上，同时保留 Windows 8.1 / 11 / 10 / 7 / Vista / 8 / XP / Longhorn，以及 macOS Lion 10.7.3、Yosemite 10.10.5 与 El Capitan 10.11.6。
@@ -28,6 +28,7 @@
 | [docs/15-20261221-安装后修正与清理.md](./docs/15-20261221-安装后修正与清理.md) | v2 配置：恢复 UHCI Block（10.11 再次 panic）、去重复的 10.11/10.10 自定义条目、删 Quibble/XP；10.11 USB 端口限制线索 |
 | [docs/16-20261221-全硬件驱动v3.md](./docs/16-20261221-全硬件驱动v3.md) | **当前生效** v3：ACPI EHC1/EHC2 改名 + USBInjectAll；VoodooPS2 4 插件；VoodooHDA/AppleHDADisabler；Lilu+ECEnabler+ACPIBatteryManager 1.90.1；BCM5722D 2.3.7 |
 | [docs/17-20261221-Vista换镜像.md](./docs/17-20261221-Vista换镜像.md) | Vista 换 Windows Vista Ultimate SP2 x64 Lite：DISM 应用 G:、BCD 修 path、旧驱动备份 G:\VistaDrivers |
+| [docs/18-20261221-安装后实测问题与v4.md](./docs/18-20261221-安装后实测问题与v4.md) | **最新实测反馈 + v4**：FadtEnableReset、OC 文件日志、kext-dev-mode=1；10.11 静态 IP；Vista Lite D→H 路径修复；诊断脚本 |
 | [configs/README.md](./configs/README.md) | 三份 OpenCore config 快照的差别与用途 |
 
 ## 当前状态摘要（2026-12-21 19:35；以 docs/16 为准，docs/11–15 为历史）
@@ -36,16 +37,16 @@
 |:---|:---:|:---|
 | OpenDuet + OpenCore 1.0.8 引导 | ✅ | Legacy BIOS 进 OpenCore 菜单 |
 | macOS Lion 10.7.3 (p3) | ✅ 能进 | 旧记录（docs/04） |
-| macOS El Capitan 10.11.6 (p11) | ⏳ 已安装，v3 配置待重启验证 | 10.11.6 (15G31)。UHCI Block 保持；ACPI EHC1/EHC2→EH01/EH02 + USBInjectAll 修 USB 端口限制；VoodooPS2 4 PlugIns 修触摸板；声卡/电池/有线见 docs/16 |
-| macOS Yosemite 10.10.5 (p13) | ⏳ 已安装，v3 配置待重启验证 | 10.10.5 (14F27)；同一份 v3 config（Kernel->Add MinKernel 14.0.0 覆盖） |
+| macOS El Capitan 10.11.6 (p11) | ⚠️ 已安装，v3 实测多问题 → v4 待验证 | 触摸板未工作；USB EHCI 枚举失败；BCM5722D 加载/link up 但 DHCP 只拿 169.254 → v4 静态 IP；重启黑屏 → FadtEnableReset；背光未解 |
+| macOS Yosemite 10.10.5 (p13) | ⚠️ 已安装，v3 实测多问题 → v4 待验证 | 触摸板未工作；BCM5722D 无加载日志 → v4 加 kext-dev-mode=1 并预建静态 IP；重启黑屏同修；背光未解 |
 | Windows 8.1 (p2) | ✅ 主力维护系统 | WMI 192.168.1.2 可用；RDP/HFS+ 已配 |
 | Windows 8 (p9) / 11 (p5) / 10 (p6) / 7 (p7) | ⏳ 待验证 / 部分待修 | 详见 docs/11、CHANGELOG |
-| Windows Vista (p8) | 🔁 已换 Windows Vista Lite x64，待启动验证 | 原镜像服务异常；已用 x64 Lite（md5 26760286…）重写 G:，BCD path=winload.efi，见 docs/17 |
+| Windows Vista (p8) | ⏳ 新镜像 + 路径修复待验证 | Vista Lite x64 的 registry 仍全是 D:\ 路径（SOFTWARE 3133 处）；已改回 H:\ 并清事务日志，见 docs/18 §3 |
 | Windows XP (p4) | ❌ 已放弃 | Quibble/XP 相关条目和 ESP 文件 12-21 19:06 删除 |
 | Longhorn 5231 (p12) | ⏳ | 见 docs/11 |
 | Lion 背光 / 慢启动 | ⚠️ | 未解（docs/04） |
 
-> 2026-12-21：R7000↔E43A 直连 1Gbps + IPv4 共享/Clash TUN 兼容已调通（docs/12–13）；10.11/10.10 已安装；当前生效 config = `configs/oc-config-postinstall-v3-hardware-20261221.plist`（md5 a8207a7d…）；详见 docs/16。
+> 2026-12-21：R7000↔E43A 直连 1Gbps + IPv4 共享/Clash TUN 兼容已调通（docs/12–13）；10.11/10.10 已安装；当前生效 config = `configs/oc-config-postinstall-v4-hardware-20261221.plist`（md5 b09c69c1…，v3+3 项）；详见 docs/18。
 ## 几条硬经验（详细在 docs 里）
 
 - **不修改系统 kext 文件；一律走 OpenCore `Kernel->Block` / `Kernel->Patch`。** 历史上对 `IOGraphicsFamily` 与 `RT2870USBWirelessDriver` 做过文件层操作，均已回滚或用 Block 取代。OpenCore 的 Block 在 kernelcache 之前生效，可以挡住“kernelcache 里还有旧 kext”的问题。
