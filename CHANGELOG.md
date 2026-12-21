@@ -82,3 +82,10 @@
 ## 2026-12-21 23:12 — Vista Lite 路径修复复核（vista2）
 
 - 复核 v9 快照：SOFTWARE/SYSTEM/DEFAULT/4 个用户 hive 全部无 D:/d:\ 残留；SystemRoot=PathName=H:\Windows、Userinit 单值、MountedDevices H:=p8；BCD Vista 条目完好。未改 OC config(v5)/BCD；未重启，OOBE 待验。详见 docs/20。
+
+## 2026-12-21 23:15–2026-12-22 00:45 — p4 换 XP x64 与 BCD 引导（xp64b）
+
+- XP x64 SP2 VL ISO 648MB 下载校验 SHA1 cd9479…；QEMU TCG 完整安装到 4GB 镜像（首启到桌面），raw 写入 p4 并回读 SHA256 一致。旧 N: 仅备份 boot.ini 和目录清单。
+- 上游确认 XP x64 仍不能由 Quibble/无 CSM 的 OpenDuet 直接启动。改走 OpenCore OpenLegacyBoot：混合 MBR（XP slot0 + 原 EE），ESP 放 OpenCoreXP64BootApp.efi（OpenCore.efi 的 PE subsystem 10→16 + 绕过 previous-image 检查的副本），BCD 新增 {52e6da52-…} 指向它（device S:, osdevice N:），displayorder 加末位。未改 v5 config。
+- Longhorn 条目 {4bfedee1-…} 已从 BCD 删除，枚举确认 0；原 BCD raw 备份 C:\Windows\Temp\xp64_work\BCD.before_xp64_entry_20261221.rawbak。
+- 未重启：BCD→第二 OpenCore→legacy→PBR/NTLDR→XP 整链未实测；回滚见 docs/21。报告 docs/21。

@@ -1,7 +1,7 @@
 # Hackintosh-EFI-Lenovo-ZHAOYANG-E43A
 
 > 联想昭阳 E43A 多系统黑苹果方案、实施记录与排错手册
-> 状态：🟢 **进行中**（2026-12-21）。Lion 10.7.3 可启动；El Capitan 10.11.6 与 Yosemite 10.10.5 已安装。v3 实测后仍有触摸板/10.11 USB/网络/背光/重启问题；v4 修正见 docs/18。
+> 状态：🟢 **进行中**（2026-12-21/22）。Lion 10.7.3、El Capitan 10.11.6、Yosemite 10.10.5 已安装；p4 已换 XP x64；当前配置 v5 与所有修改待统一重启实测（docs/18–21）。
 > 本仓库是**实验记录仓库**，不是开箱即用的 EFI 发布包；按“不要有大文件”的约定，只收 Markdown、文本配置快照和校验值，**不含** OpenCore.efi、kext、AML、字体、壁纸、DMG/ISO、日志大包等二进制。
 
 这是一台 2009–2010 年代的联想昭阳 E43A（Core 2 Duo T4500 / 2GB / NVIDIA GT218 / Legacy BIOS）。目标是把它做成一台**能塞多少系统就塞多少系统**的多启动练习机：在 **OpenDuet 模拟 UEFI + OpenCore 1.0.8** 之上，同时保留 Windows 8.1 / 11 / 10 / 7 / Vista / 8 / XP / Longhorn，以及 macOS Lion 10.7.3、Yosemite 10.10.5 与 El Capitan 10.11.6。
@@ -31,6 +31,7 @@
 | [docs/18-20261221-安装后实测问题与v4.md](./docs/18-20261221-安装后实测问题与v4.md) | **实测反馈 + v4**：FadtEnableReset、OC 文件日志、kext-dev-mode=1；10.11 静态 IP；Vista Lite D→H 路径修复；诊断脚本 |
 | [docs/19-20261221-Lion遗留问题专项报告.md](./docs/19-20261221-Lion遗留问题专项报告.md) | **Lion 专项**：fsck 卷头位已设（勿再碰 L:）、60s 慢启动根因 DummyPowerManagement、IOGraphicsFamily Lion-only Kernel Patch 候选；v5 已写 ESP 待重启 |
 | [docs/20-20261221-Vista-Lite路径修复复核.md](./docs/20-20261221-Vista-Lite路径修复复核.md) | Vista Lite 路径修复复核：全 hive 0 个 D:\ 残留，Userinit 单值，BCD 条目完好；待重启 OOBE 验证 |
+| [docs/21-20261222-XPx64替换与引导.md](./docs/21-20261222-XPx64替换与引导.md) | **XP x64**：QEMU 装好并写 p4；hybrid MBR + OpenCoreXP64BootApp.efi + BCD 新条目；Longhorn 条目已删；待统一重启验证 |
 | [configs/README.md](./configs/README.md) | 三份 OpenCore config 快照的差别与用途 |
 
 ## 当前状态摘要（2026-12-21 19:35；以 docs/16 为准，docs/11–15 为历史）
