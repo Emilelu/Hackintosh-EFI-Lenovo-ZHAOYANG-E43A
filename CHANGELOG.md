@@ -31,3 +31,7 @@
 - 证实在 12-18 10:35/10:37 对 H: 运行了 `DISM /add-driver /driver:C:\Windows\System32\DriverStore\FileRepository /recurse`，Win8 的 OEM 驱动 INF 从 1 个变成 651 个（650 个 10:36–10:40 新建）；同一操作 10:45 也注入了 F:（Win7，488 个新包）。
 - 用 DISM /Remove-Driver 删除 Win8 oem1–oem651 共 650 个包，只保留原有 oem0.inf；把 31 个被 PnP 覆盖成 6.3.9600 的 System32\drivers\*.sys 从 DriverStore 中 6.2.8400.0 原件恢复，6.3 残留归零。备份/日志在 C:\Windows\Temp\pre_fix_20261221\h_drivers_63_backup 与 h_*rollback*.log。
 - F: 的同类注入未动。Win8 仍待一次重启验证。
+
+## 2026-12-21 17:40 — 直连网络与残留 NAT 清理
+
+- R7000 ↔ E43A 网线直连（1 Gbps）后两边 ping 不通：清掉旧 WinNAT `OldPC`/`R3-WAN`、Ethernet 旧 IP `192.168.137.1`、旧持久路由 `192.168.1.0/24 → 192.168.137.2`、关 Forwarding；补 `192.168.1.0/24` on-link 路由（含 persistent）；加入站 ICMPv4 allow 规则。双向 ping 通（`192.168.1.1 ↔ 192.168.1.2`）。新增 `docs/12-20261221-直连网络与残留NAT清理.md`。

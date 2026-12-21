@@ -22,6 +22,7 @@
 | [docs/09-日志与参考资料.md](./docs/09-日志与参考资料.md) | 关键日志原文、参考链接、校验值 |
 | [docs/10-从零重建SOP.md](./docs/10-从零重建SOP.md) | 如果从空白盘重来一遍：分区 → Win8.1 → OpenDuet/OpenCore → 多 Windows → Lion → El Capitan 的顺序与验收清单 |
 | [docs/11-20261220-远端复核与修复.md](./docs/11-20261220-远端复核与修复.md) | **最新（2026-12-20）实机复核与修复**：Vista 盘符、Win11 OOBE/RunOnce、Win8 AcpiVpc、Longhorn BCD、Quibble/XP 架构结论、Lion fsck 卷头位；与旧记录不一致处以本篇为准 |
+| [docs/12-20261221-直连网络与残留NAT清理.md](./docs/12-20261221-直连网络与残留NAT清理.md) | 2026-12-21：R7000↔E43A 网线直连 1Gbps；清旧 WinNAT（OldPC/R3-WAN）、旧 IP 192.168.137.1、旧路由 192.168.137.2，双向 ping 通 |
 | [configs/README.md](./configs/README.md) | 三份 OpenCore config 快照的差别与用途 |
 
 ## 当前状态摘要（2026-12-20 远端复核；详见 docs/11）
@@ -39,6 +40,8 @@
 | Windows XP (p4) | ⏳ 改路线 | x86 XP 与 x64 quibble 不匹配；用户同意改用 XP x64，待安装 |
 | Longhorn 5231 (p12) | ⏳ 已改指签名 loader | BCD path 改为 System32\Boot\winload.efi（6.0.6002.18005 已签名）；原 path 是无签名 5384.4 |
 | Lion 背光 / 慢启动 | ⚠️ | 未解；详见 docs/04 |
+
+> 2026-12-21 补充：R7000 ↔ E43A 网线直连 1Gbps 已调通；旧 WinNAT/路由已清，见 docs/12。
 
 ## 几条硬经验（详细在 docs 里）
 
