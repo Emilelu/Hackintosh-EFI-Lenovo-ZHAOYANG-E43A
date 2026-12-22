@@ -1,7 +1,7 @@
 # Hackintosh-EFI-Lenovo-ZHAOYANG-E43A
 
 > 联想昭阳 E43A 多系统黑苹果方案、实施记录与排错手册
-> 状态：🟢 **进行中**（2026-12-22 01:15）。Lion 10.7.3、El Capitan 10.11.6、Yosemite 10.10.5 已安装；p4 有 XP x64 镜像但**无可用引导入口**；首次 v5 统一重启失败，已回滚到 v4 + 原始 MBR（docs/22）。
+> 状态：🟢 **进行中**（2026-12-22 20:20）。Lion 10.7.3、El Capitan 10.11.6、Yosemite 10.10.5 已安装；p4 有 XP x64 镜像但**无可用引导入口**；首次 v5 统一重启失败，已回滚到 v4 + 原始 MBR（docs/22）。
 > 本仓库是**实验记录仓库**，不是开箱即用的 EFI 发布包；按“不要有大文件”的约定，只收 Markdown、文本配置快照和校验值，**不含** OpenCore.efi、kext、AML、字体、壁纸、DMG/ISO、日志大包等二进制。
 
 这是一台 2009–2010 年代的联想昭阳 E43A（Core 2 Duo T4500 / 2GB / NVIDIA GT218 / Legacy BIOS）。目标是把它做成一台**能塞多少系统就塞多少系统**的多启动练习机：在 **OpenDuet 模拟 UEFI + OpenCore 1.0.8** 之上，同时保留 Windows 8.1 / 11 / 10 / 7 / Vista / 8 / XP / Longhorn，以及 macOS Lion 10.7.3、Yosemite 10.10.5 与 El Capitan 10.11.6。
@@ -26,16 +26,17 @@
 | [docs/13-20261221-IPv4共享与Clash-TUN兼容.md](./docs/13-20261221-IPv4共享与Clash-TUN兼容.md) | E43A 经 R7000 的 IPv4 共享 + 走 Clash TUN；Wi-Fi 开 forwarding 导致 TUN 回环的根因与修法 |
 | [docs/14-20261221-安装后OC配置.md](./docs/14-20261221-安装后OC配置.md) | 10.11/10.10 安装后配置：去 nv_disable、关 UHCI Block 恢复 USB、新增两个正式 boot.efi 条目 |
 | [docs/15-20261221-安装后修正与清理.md](./docs/15-20261221-安装后修正与清理.md) | v2 配置：恢复 UHCI Block（10.11 再次 panic）、去重复的 10.11/10.10 自定义条目、删 Quibble/XP；10.11 USB 端口限制线索 |
-| [docs/16-20261221-全硬件驱动v3.md](./docs/16-20261221-全硬件驱动v3.md) | **当前生效** v3：ACPI EHC1/EHC2 改名 + USBInjectAll；VoodooPS2 4 插件；VoodooHDA/AppleHDADisabler；Lilu+ECEnabler+ACPIBatteryManager 1.90.1；BCM5722D 2.3.7 |
+| [docs/16-20261221-全硬件驱动v3.md](./docs/16-20261221-全硬件驱动v3.md) | v3（历史）:ACPI EHC1/EHC2 改名 + USBInjectAll；VoodooPS2 4 插件；VoodooHDA/AppleHDADisabler；Lilu+ECEnabler+ACPIBatteryManager 1.90.1；BCM5722D 2.3.7 |
 | [docs/17-20261221-Vista换镜像.md](./docs/17-20261221-Vista换镜像.md) | Vista 换 Windows Vista Ultimate SP2 x64 Lite：DISM 应用 G:、BCD 修 path、旧驱动备份 G:\VistaDrivers |
 | [docs/18-20261221-安装后实测问题与v4.md](./docs/18-20261221-安装后实测问题与v4.md) | **实测反馈 + v4**：FadtEnableReset、OC 文件日志、kext-dev-mode=1；10.11 静态 IP；Vista Lite D→H 路径修复；诊断脚本 |
 | [docs/19-20261221-Lion遗留问题专项报告.md](./docs/19-20261221-Lion遗留问题专项报告.md) | **Lion 专项**：fsck 卷头位已设（勿再碰 L:）、60s 慢启动根因 DummyPowerManagement、IOGraphicsFamily Lion-only Kernel Patch 候选；v5 已写 ESP 待重启 |
 | [docs/20-20261221-Vista-Lite路径修复复核.md](./docs/20-20261221-Vista-Lite路径修复复核.md) | Vista Lite 路径修复复核：全 hive 0 个 D:\ 残留，Userinit 单值，BCD 条目完好；待重启 OOBE 验证 |
 | [docs/21-20261222-XPx64替换与引导.md](./docs/21-20261222-XPx64替换与引导.md) | XP x64 镜像/引导方案记录（首次重启失败，见 docs/22） |
 | [docs/22-20261222-实测失败与回滚.md](./docs/22-20261222-实测失败与回滚.md) | **首次统一重启失败与回滚**：Windows bootmgfw #GP / Lion panic / boot0af error；已恢复原 MBR、v4 config、删 XP BCD 条目 |
+| [docs/23-20261222-现状复核与下一步.md](./docs/23-20261222-现状复核与下一步.md) | **2026-12-22 20:20 现状复核/下一步**：host IP 修复、v4 状态确认、问题优先级、RetroLoader XP x64 评估 |
 | [configs/README.md](./configs/README.md) | 三份 OpenCore config 快照的差别与用途 |
 
-## 当前状态摘要（2026-12-21 19:35；以 docs/16 为准，docs/11–15 为历史）
+## 当前状态摘要（2026-12-22 20:20；以 docs/22、docs/23 为准）
 
 | 目标 | 状态 | 说明 |
 |:---|:---:|:---|
@@ -46,7 +47,7 @@
 | Windows 8.1 (p2) | ✅ 主力维护系统 | WMI 192.168.1.2 可用；RDP/HFS+ 已配 |
 | Windows 8 (p9) / 11 (p5) / 10 (p6) / 7 (p7) | ⏳ 待验证 / 部分待修 | 详见 docs/11、CHANGELOG |
 | Windows Vista (p8) | ⏳ 新镜像 + 路径修复待验证 | Vista Lite x64 的 registry 仍全是 D:\ 路径（SOFTWARE 3133 处）；已改回 H:\ 并清事务日志，见 docs/18 §3 |
-| Windows XP (p4) | ❌ 已放弃 | Quibble/XP 相关条目和 ESP 文件 12-21 19:06 删除 |
+| Windows XP (p4) | ⚠️ 有 XP x64 镜像，无引导入口 | p4 已写 4GB XP x64 镜像；hybrid MBR 失败已恢复原 MBR、无 BCD 条目；备选 RetroLoader UEFI 方案，见 docs/23 |
 | Longhorn 5231 (p12) | ⏳ | 见 docs/11 |
 | Lion 背光 / 慢启动 | ⚠️ | 未解（docs/04） |
 
@@ -86,11 +87,19 @@
 │   ├── 13-20261221-IPv4共享与Clash-TUN兼容.md
 │   ├── 14-20261221-安装后OC配置.md          # v1（已推翻，历史）
 │   ├── 15-20261221-安装后修正与清理.md      # v2（已被 v3 取代）
-│   ├── 16-20261221-全硬件驱动v3.md          # ★ 当前生效
-│   └── 17-20261221-Vista换镜像.md
+│   ├── 16-20261221-全硬件驱动v3.md
+│   ├── 17-20261221-Vista换镜像.md
+│   ├── 18-20261221-安装后实测问题与v4.md
+│   ├── 19-20261221-Lion遗留问题专项报告.md
+│   ├── 20-20261221-Vista-Lite路径修复复核.md
+│   ├── 21-20261222-XPx64替换与引导.md
+│   ├── 22-20261222-实测失败与回滚.md
+│   └── 23-20261222-现状复核与下一步.md
 └── configs/
     ├── README.md
-    ├── oc-config-postinstall-v3-hardware-20261221.plist   # ★ 当前生效
+    ├── oc-config-postinstall-v4-hardware-20261221.plist   # ★ 当前生效
+    ├── oc-config-postinstall-v5-lion-20261221.plist       # 已回滚（Lion panic）
+    ├── oc-config-postinstall-v3-hardware-20261221.plist
     ├── oc-config-postinstall-v2-20261221.plist
     ├── oc-config-postinstall-20261221.plist
     ├── oc-config-lion-working.plist

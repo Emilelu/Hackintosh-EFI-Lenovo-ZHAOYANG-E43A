@@ -95,3 +95,9 @@
 - 首次选第一项 Windows → bootmgfw X64 Exception (#GP)；Lion 在 v5 下仍卡60秒后 panic；选 Windows (legacy) 卡住、强制重启后 boot0af error。
 - 根因指向 hybrid MBR（bootmgfw 早崩）+ OpenCore 选 legacy 把 XP 分区置 active；v5 Lion 改动有害。用户恢复原 MBR 后进回 8.1。
 - lead 回滚：config 从 v5 备份恢复为 v4 (B09C69C1…)，bcdedit 删除 XP 条目 {52e6da52…}；MBR 已与 mbr_before 一致；XP64 镜像留在 p4 无引导。见 docs/22。
+
+## 2026-12-22 20:20 — 现状复核与下一步（docs/23）
+
+- 修回 host Ethernet 192.168.1.1/24（此前只有 192.168.137.1）→ ping/WMI 192.168.1.2 恢复。
+- 复核 E43A：live config= v4 B09C69C1…；BCD 6 项（无 XP/Longhorn）；MBR=原始；p4 XP x64 在但无入口；J diag 在、K diag 缺。
+- 记录下一步优先级与 RetroLoader（ages2001/RetroLoader）纯 UEFI XP x64 方案评估（bugprogrammer 的 xorboot/CSM 路线在 OpenDuet 不适用）。
