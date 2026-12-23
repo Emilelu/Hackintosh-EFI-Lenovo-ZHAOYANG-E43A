@@ -346,3 +346,7 @@
 ## 2026-12-24 05:13 — round 40：Ralink 安装包 EICapitan/Yosemite 驱动核对通过（含 148f:760b/7601，仅缺占位符；EICapitan 有签名、Yosemite 无签名靠 kext-dev-mode=1）
 
 - EICapitan x86_64 exe 1,286,496 B md5 b0df608a…、Info 5af9169e…，509 undef 仅缺 4 占位；Yosemite fat exe 2,696,428 B md5 4c761c36…、Info 90af52ff…，508 undef 仅缺 8 占位。postinstall 按 uname -r 前两位选驱动拷到 S/L/E。docs/27 §25。
+
+## 2026-12-24 05:25 — round 41：XNU 源码证 VoodooHDA 的 IOAudioFamily>=1.1fc9 与注入版 204.4/compat 1.0 兼容（isCompatibleWithVersion 只要求 aVersion<=CFBundleVersion）
+
+- 取回 xnu OSKext.cpp（main 515,920 B 与 xnu-3248.60.10 两版）：行 3099–3123 compat<=version 校验；行 9638 调 isCompatibleWithVersion；行 5014–5022 判定 `compat<=version && aVersion<=version`。aVersion 1.1fc9 ≤ 204.4、compat 1.0 ≤ 204.4 → true。J/K 原生版本：J IOAudioFamily 204.4（=注入版）、K 203.3；vecLib 1.2.0、Libm 1。v8 音频链不动。docs/27 §26。
