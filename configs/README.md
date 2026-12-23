@@ -8,7 +8,10 @@
 
 | 文件 | 大小 | MD5 | 用途 |
 |:---|---:|:---|:---|
-| **`oc-config-postinstall-v8-touchpad-audio-20261224.plist`** | 52,656 | `c80ec85bd19fec79edd6ffafa3e7904d` | **当前生效（12-24 00:05 写 ESP）**：v7 + VoodooPS2Controller 换 RehabMan 1.8.25 整包（删 VoodooInput）+ Kernel->Add 加 Libm/vecLib/IOAudioFamily（10.11，VoodooHDA 依赖链）。见 docs/27 |
+| **`oc-config-postinstall-v8-touchpad-audio-20261224.plist`** | 52,656 | `c80ec85bd19fec79edd6ffafa3e7904d` | **当前生效（12-24 00:05 写 ESP，待重启验证）**：v7 + VoodooPS2Controller 换 RehabMan 1.8.25 整包（删 VoodooInput）+ Kernel->Add 加 Libm/vecLib/IOAudioFamily（10.11，VoodooHDA 依赖链）。备份 `config.plist.bak_before_v8_20261224` = v7。见 docs/27 |
+| `oc-config-postinstall-v9-backlight-candidate-20261224.plist` | 52,888 | `e8766ba25e325502c8789ea78d2b28ab` | **候选（仅仓库，未写 ESP）**：v8 + SSDT-PNLF.aml Disabled / SSDT-PNLF-ACPIBacklight.aml Enabled；配 ACPIBacklight.kext 使用（10.11/10.10 用 3.0.5，Lion 用官方 3.0.4）。见 docs/27 §10–§11 |
+| `oc-config-v8-lion-blocksmc-candidate-20261224.plist` | 53,133 | `3a87d191b370ae1034186d681b349282` | **Lion 备用候选（仅仓库）**：v8 基础上 Emulate Min/Max 清空（DummyPowerManagement 回到全版本）+ Kernel->Block `com.apple.driver.ACPI_SMC_PlatformPlugin` 仅 Lion(11.0.0–11.99.99) Disable；若 v7 的 AppleCpuPmCfgLock 仍 panic 再上。见 docs/27 §21 |
+| `oc-config-v8-xp-acpi-off-candidate-20261224.plist` | 52,663 | `22cfb1c6a6aa6077f1ce30edb690cb86` | **XP 专用候选（仅仓库）**：v8 基础上 ACPI Add/Patch/Quirks 全关（QEMU/OpenDuet 实证可消 STOP 0xA5）；只在 XP 验证窗口临时替换，勿用于 macOS。见 docs/28 §3 |
 | `oc-config-postinstall-v7-retroloader-lionfaster-20261223.plist`** | 51,580 | `5a1b99b51a8331e6c5f67539fce37757` | 上一版（12-23 16:00 写 ESP，随后被 v8 取代）：v6 + Misc->Entries `RetroLoader XP` + Kernel->Emulate MinKernel=14.0.0/MaxKernel=15.99.99 + Kernel->Quirks->AppleCpuPmCfgLock=true；**无 v5 的 IOGraphics patch**。见 docs/25、docs/26 |
 | `oc-config-postinstall-v6-xorboot-usbmap-20261223.plist` | 50,947 | `97fa904c6ea1f736c15bfa08aa09d78e` | 上一版（12-23 15:00 写 ESP，随后被 v7 取代）：v4 + Kernel->Add USBInjectAll→USBMap.kext（10.11）+ Misc->Entries `XORBOOT Vista`；见 docs/24。备份 `config.plist.bak_before_v7_20261223` 等于它 |
 | `oc-config-postinstall-v4-hardware-20261221.plist` | 50,346 | `b09c69c1e82c9fb1355cbb8808674381` | 上一版（12-21 14:19 写 ESP）：v3 + FadtEnableReset + Debug.Target=0x43 + kext-dev-mode=1；v5 已回滚；v6 备份为 config.plist.bak_before_v6_20261223 |

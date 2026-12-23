@@ -1,7 +1,7 @@
 # Hackintosh-EFI-Lenovo-ZHAOYANG-E43A
 
 > 联想昭阳 E43A 多系统黑苹果方案、实施记录与排错手册
-> 状态：🟢 **进行中**（2026-12-22 20:20）。Lion 10.7.3、El Capitan 10.11.6、Yosemite 10.10.5 已安装；p4 有 XP x64 镜像但**无可用引导入口**；首次 v5 统一重启失败，已回滚到 v4 + 原始 MBR（docs/22）。
+> 状态：🟢 **进行中**（2026-12-24 04:50）。**v8 config 已写 ESP（md5 `c80ec85b…`），等一次统一重启验证**：10.11/10.10 触摸板（RehabMan VoodooPS2 1.8.25）+ 音频依赖链（Libm→vecLib→IOAudioFamily→VoodooHDA）+ Lion 电源管理（Emulate 14–15.99 + AppleCpuPmCfgLock）。Win8/Win7 用户已自行解决。背光（ACPIBacklight 3.0.5 / Lion 官方 3.0.4）、MT7601U 无线、Lion 备用候选、XP ACPI-off 候选均已备好但**未写入生效项**。XP 引导调研见 docs/28（RetroLoader v1.0 唯一可行）。
 > 本仓库是**实验记录仓库**，不是开箱即用的 EFI 发布包；按“不要有大文件”的约定，只收 Markdown、文本配置快照和校验值，**不含** OpenCore.efi、kext、AML、字体、壁纸、DMG/ISO、日志大包等二进制。
 
 这是一台 2009–2010 年代的联想昭阳 E43A（Core 2 Duo T4500 / 2GB / NVIDIA GT218 / Legacy BIOS）。目标是把它做成一台**能塞多少系统就塞多少系统**的多启动练习机：在 **OpenDuet 模拟 UEFI + OpenCore 1.0.8** 之上，同时保留 Windows 8.1 / 11 / 10 / 7 / Vista / 8 / XP / Longhorn，以及 macOS Lion 10.7.3、Yosemite 10.10.5 与 El Capitan 10.11.6。
@@ -34,24 +34,31 @@
 | [docs/21-20261222-XPx64替换与引导.md](./docs/21-20261222-XPx64替换与引导.md) | XP x64 镜像/引导方案记录（首次重启失败，见 docs/22） |
 | [docs/22-20261222-实测失败与回滚.md](./docs/22-20261222-实测失败与回滚.md) | **首次统一重启失败与回滚**：Windows bootmgfw #GP / Lion panic / boot0af error；已恢复原 MBR、v4 config、删 XP BCD 条目 |
 | [docs/23-20261222-现状复核与下一步.md](./docs/23-20261222-现状复核与下一步.md) | **2026-12-22 20:20 现状复核/下一步**：host IP 修复、v4 状态确认、问题优先级、RetroLoader XP x64 评估 |
+| [docs/24-20261223-XORBOOT中转与USBMap及驱动方案.md](./docs/24-20261223-XORBOOT中转与USBMap及驱动方案.md) | XORBOOT 中转 Vista 与 10.11 USBMap.kext（v6） |
+| [docs/25-20261223-黑苹果驱动分项执行方案.md](./docs/25-20261223-黑苹果驱动分项执行方案.md) | 黑苹果驱动分项执行方案（触摸板/音频/背光/USB/无线） |
+| [docs/26-20261223-v7-RetroLoader与Lion修复尝试.md](./docs/26-20261223-v7-RetroLoader与Lion修复尝试.md) | v7：RetroLoader XP 部署 + Lion 电源管理改动；QEMU/OVMF 与 OpenDuet 复现记录 |
+| [docs/27-20261224-v8-触摸板与音频依赖修复.md](./docs/27-20261224-v8-触摸板与音频依赖修复.md) | **v8 与后续调研**：RehabMan VoodooPS2、IOAudioFamily 依赖链、背光候选、MT7601U、Lion fsck 卷锁持有、v8 符号审计、Lion 备用候选 |
+| [docs/28-20261224-XP引导可行方案网上调研.md](./docs/28-20261224-XP引导可行方案网上调研.md) | **XP 引导网上调研**：RetroLoader v1.0 唯一可行；Quibble 需 CSM；ueXPfi 32-bit；XP ACPI-off 候选与 EFI\OC2 依据 |
 | [configs/README.md](./configs/README.md) | 三份 OpenCore config 快照的差别与用途 |
 
-## 当前状态摘要（2026-12-22 20:20；以 docs/22、docs/23 为准）
+## 当前状态摘要（2026-12-24 04:50；以 docs/27、docs/28 为准）
 
 | 目标 | 状态 | 说明 |
 |:---|:---:|:---|
 | OpenDuet + OpenCore 1.0.8 引导 | ✅ | Legacy BIOS 进 OpenCore 菜单 |
-| macOS Lion 10.7.3 (p3) | ✅ 能进 | 旧记录（docs/04） |
-| macOS El Capitan 10.11.6 (p11) | ⚠️ 已安装，v3 实测多问题 → v4 待验证 | 触摸板未工作；USB EHCI 枚举失败；BCM5722D 加载/link up 但 DHCP 只拿 169.254 → v4 静态 IP；重启黑屏 → FadtEnableReset；背光未解 |
-| macOS Yosemite 10.10.5 (p13) | ⚠️ 已安装，v3 实测多问题 → v4 待验证 | 触摸板未工作；BCM5722D 无加载日志 → v4 加 kext-dev-mode=1 并预建静态 IP；重启黑屏同修；背光未解 |
-| Windows 8.1 (p2) | ✅ 主力维护系统 | WMI 192.168.1.2 可用；RDP/HFS+ 已配 |
-| Windows 8 (p9) / 11 (p5) / 10 (p6) / 7 (p7) | ⏳ 待验证 / 部分待修 | 详见 docs/11、CHANGELOG |
-| Windows Vista (p8) | ⏳ 新镜像 + 路径修复待验证 | Vista Lite x64 的 registry 仍全是 D:\ 路径（SOFTWARE 3133 处）；已改回 H:\ 并清事务日志，见 docs/18 §3 |
-| Windows XP (p4) | ⚠️ 有 XP x64 镜像，无引导入口 | p4 已写 4GB XP x64 镜像；hybrid MBR 失败已恢复原 MBR、无 BCD 条目；备选 RetroLoader UEFI 方案，见 docs/23 |
+| macOS Lion 10.7.3 (p3) | ⏳ 待重启验证（v7/v8） | Emulate 14–15.99 + AppleCpuPmCfgLock 让 Lion 用真 AICPUPM；Paragon 约 60s 会清主卷头 unmounted 位 → `lion_hold.ps1`（pid 1588，12h）锁卷钉住 `0x80002100`，期间勿访问 L:；历史日志证实原生 ApplePS2 已识别 Synaptics v5.10；背光候选官方 ACPIBacklight 3.0.4 在桌面 |
+| macOS El Capitan 10.11.6 (p11) | ⏳ 待重启验证（v8） | 触摸板换 RehabMan VoodooPS2 1.8.25（无 VoodooInput）；音频补 Libm→vecLib→IOAudioFamily→VoodooHDA 2.9.2；USBMap.kext（v6，EH01/EH02）；静态 IP 192.168.1.2/24；背光与 MT7601U 包在桌面未安装 |
+| macOS Yosemite 10.10.5 (p13) | ⏳ 待重启验证（v8） | 同 v8：RehabMan VoodooPS2 + VoodooHDA（10.10 缓存自带 IOAudioFamily/vecLib/Libm）；USB 走原生 UHCI 栈；静态 IP 192.168.1.2/24；背光候选 3.0.5 在桌面 |
+| Windows 8.1 (p2) | ✅ 主力维护系统 | WMI 192.168.2.8 可用（自 12-23 04:34 起未重启）；RDP/HFS+ 已配 |
+| Windows 8 (p9) / 7 (p7) | ✅ 用户已自行解决 | 12-24 03:09 用户反馈；win8 任务已标 done |
+| Windows 11 (p5) / 10 (p6) | ⏳ 待验证 / 部分待修 | 详见 docs/11、CHANGELOG |
+| Windows Vista (p8) | ⏳ 新镜像 + 路径修复待验证 | 见 docs/18 §3、docs/20；v6 加了 XORBOOT Vista 条目 |
+| Windows XP (p4) | ⚠️ RetroLoader v1.0 已部署，待真机验证 | p4 已写 XP x64 镜像；hybrid MBR 失败已恢复原 MBR；v7/v8 有 `RetroLoader XP` 条目 + RLDR.INI；调研见 docs/28；若真机 0xA5 用 ACPI-off 候选 |
 | Longhorn 5231 (p12) | ⏳ | 见 docs/11 |
-| Lion 背光 / 慢启动 | ⚠️ | 未解（docs/04） |
+| 背光（三套 macOS） | ⚠️ 候选就绪未安装 | ACPIBacklight 3.0.5（10.11/10.10）与官方 3.0.4（Lion）包在 J:/K: 桌面；需 v9 候选 config（仓库） |
 
-> 2026-12-21：R7000↔E43A 直连 1Gbps + IPv4 共享/Clash TUN 兼容已调通（docs/12–13）；10.11/10.10 已安装；**当前生效 config = `configs/oc-config-postinstall-v4-hardware-20261221.plist`（md5 b09c69c1…，v5 已回滚）**；v5 仅存历史快照，见 docs/22。
+> 2026-12-24：**当前生效 config = `configs/oc-config-postinstall-v8-touchpad-audio-20261224.plist`（md5 `c80ec85b…`，12-24 00:05 写 ESP）**；备份 `S:\EFI\OC\config.plist.bak_before_v8_20261224`（= v7 `5a1b99b5…`）。目标机自 12-23 04:34 起未重启，所有 v7/v8 改动待统一重启验证；Lion 卷锁 holder 期间请勿访问 L:。
+
 ## 几条硬经验（详细在 docs 里）
 
 - **不修改系统 kext 文件；一律走 OpenCore `Kernel->Block` / `Kernel->Patch`。** 历史上对 `IOGraphicsFamily` 与 `RT2870USBWirelessDriver` 做过文件层操作，均已回滚或用 Block 取代。OpenCore 的 Block 在 kernelcache 之前生效，可以挡住“kernelcache 里还有旧 kext”的问题。
@@ -94,17 +101,23 @@
 │   ├── 20-20261221-Vista-Lite路径修复复核.md
 │   ├── 21-20261222-XPx64替换与引导.md
 │   ├── 22-20261222-实测失败与回滚.md
-│   └── 23-20261222-现状复核与下一步.md
+│   ├── 23-20261222-现状复核与下一步.md
+│   ├── 24-20261223-XORBOOT中转与USBMap及驱动方案.md
+│   ├── 25-20261223-黑苹果驱动分项执行方案.md
+│   ├── 26-20261223-v7-RetroLoader与Lion修复尝试.md
+│   ├── 27-20261224-v8-触摸板与音频依赖修复.md
+│   └── 28-20261224-XP引导可行方案网上调研.md
 └── configs/
     ├── README.md
-    ├── oc-config-postinstall-v4-hardware-20261221.plist   # ★ 当前生效
+    ├── oc-config-postinstall-v8-touchpad-audio-20261224.plist   # ★ 当前生效（待重启验证）
+    ├── oc-config-postinstall-v7-retroloader-lionfaster-20261223.plist
+    ├── oc-config-postinstall-v6-xorboot-usbmap-20261223.plist
+    ├── oc-config-postinstall-v9-backlight-candidate-20261224.plist    # 背光候选（未写 ESP）
+    ├── oc-config-v8-lion-blocksmc-candidate-20261224.plist            # Lion 备用候选（未写 ESP）
+    ├── oc-config-v8-xp-acpi-off-candidate-20261224.plist              # XP ACPI 全关候选（未写 ESP）
+    ├── oc-config-postinstall-v4-hardware-20261221.plist
     ├── oc-config-postinstall-v5-lion-20261221.plist       # 已回滚（Lion panic）
-    ├── oc-config-postinstall-v3-hardware-20261221.plist
-    ├── oc-config-postinstall-v2-20261221.plist
-    ├── oc-config-postinstall-20261221.plist
-    ├── oc-config-lion-working.plist
-    ├── oc-config-elcapitan-last-written.plist
-    └── oc-config-elcapitan-no-nvdisable.plist
+    └── （v1–v3 与更早快照见 configs/README.md）
 ```
 
 ## 免责 / 注意
