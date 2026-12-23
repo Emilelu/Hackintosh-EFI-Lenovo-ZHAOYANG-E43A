@@ -281,3 +281,10 @@
 
 - USBMap EH01 8 口 PR11–18、EH02 6 口 PR21–26 与 ioreg 完全对应；PR13（指纹）、PR23（MT7601U）UsbConnector=255 internal；SMBIOS MacBookPro6,1 匹配。docs/27 §14。
 - OpenCore Link.c `InternalSolveSymbolNonWeak` 注释：missing symbol 不报错（可能由 VTable patch 处理，matches KXLD）；n_desc 0xfe00 非 weak，仍以 kextstat 为准。
+
+## 2026-12-24 03:22 — XP 引导可行方案：网上调研（docs/28）— 首选仍是 RetroLoader v1.0；Quibble 需 CSM 不可用；uexXPfi 只 32-bit
+
+- Quibble：README/issue #89 作者说 XP 需 CSM，无 CSM 不做；#93 XP x64 CSM 下黑屏 open；#134 no-CSM 为第三方魔改。
+- RetroLoader v1.0 release RLDR-1.0.zip（1,599,779 B md5 64c40b8c…）的 BOOTX64.EFI 与 ESP 现有文件 sha256 完全一致（cb2995d3…）。README：UEFI Class 3 no-CSM 的 XP x64 tested with GOPFB（QEMU OVMF），pure GPT 需 MBRGPTNT v1.3。
+- OpenLegacyBoot（已在 Drivers）需 MBR 分区项+PBR 且会改 MBR active → GPT 下不直接用；uexXPfi 0.1 ISO 只有 bootia32.efi（ReactOS FreeLoader）+32-bit GenericFramebuffer；slobobi123 只 README 经验帖；hzyry2046 只有 x86 步骤。
+- 下一步：等用户重启验证三套 macOS 的 v8/v7；若 RetroLoader 真机 0xA5 → 用「ACPI 注入全关」的 XP 专用最小 OpenCore 配置/第二实例。
