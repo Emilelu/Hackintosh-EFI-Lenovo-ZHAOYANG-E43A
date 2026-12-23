@@ -329,3 +329,8 @@
 - 12-21-165212 归档 OC 日志：IOGraphicsFamily patch 13 Not Found ×2；FakeSMC/VoodooPS2 的 Invalid Parameter 非致命（12-17 全日志最终 Success）。
 - AppleCpuPmCfgLock 模拟：Lion AICPUPM64.bin 与 kernelcache 各 10 个 mov ecx,0xE2→wrmsr 可打站点。
 - configs/oc-config-v8-lion-blocksmc-candidate-20261224.plist 53,133 B md5 3a87d191b370ae1034186d681b349282：Emulate Min/Max 清空 + Kernel->Block ACPI_SMC_PlatformPlugin Lion(11.0.0–11.99.99) Disable；ocvalidate OK；仅仓库，未写 ESP。docs/27 §21。
+
+## 2026-12-24 04:57 — round 36–37：Lion 卷锁 holder 升级 72h（pid 3584，md5 da7a5d84…）；重启前 ESP 终检通过
+
+- 12h 版 pid 1588 停止（心跳 3945s 正常）；72h 版 20:55:50 启动 pid 3584：LOCK+DISMOUNT+写 PRI/ALT 0x80002100，心跳 150s 仍 0x80002100。覆盖至约 12-27 04:55 CST。
+- 终检：CFG C80EC85B… 不变；Kexts 15 目录齐全；ACPI 6 文件含 6ca224fc…；v7 备份 5a1b99b5…；RLDR/RLDR.INI 与桌面包哈希全对。docs/27 §22。
