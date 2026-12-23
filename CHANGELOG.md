@@ -350,3 +350,7 @@
 ## 2026-12-24 05:25 — round 41：XNU 源码证 VoodooHDA 的 IOAudioFamily>=1.1fc9 与注入版 204.4/compat 1.0 兼容（isCompatibleWithVersion 只要求 aVersion<=CFBundleVersion）
 
 - 取回 xnu OSKext.cpp（main 515,920 B 与 xnu-3248.60.10 两版）：行 3099–3123 compat<=version 校验；行 9638 调 isCompatibleWithVersion；行 5014–5022 判定 `compat<=version && aVersion<=version`。aVersion 1.1fc9 ≤ 204.4、compat 1.0 ≤ 204.4 → true。J/K 原生版本：J IOAudioFamily 204.4（=注入版）、K 203.3；vecLib 1.2.0、Libm 1。v8 音频链不动。docs/27 §26。
+
+## 2026-12-24 05:44 — round 42：OpenCore 预留注入空间按 config 动态计算；v8 15 条 kext 估算 ReservedExeSize≈1.86 MB（远低于 256 MiB 上限），544,768 只是 v6 时代数值
+
+- 源码：OcKernelLoadKextsAndReserve/PrelinkedReserveKextSize/MachoGetExpandedImageSize 计算，OcKernelReadAppleKernel 以 ReservedInfoSize+ReservedExeSize+LinkedExpansion 扩容内核缓冲；不足时 EFI_BUFFER_TOO_SMALL。docs/27 §27。
