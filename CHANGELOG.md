@@ -227,3 +227,8 @@
 - `K:\privatear\log\system.log` 最后一次 BOOT_TIME 1797873376（Dec 21 09:16:16 PST = 12-22 01:16 CST，v4 后）：`BCM5722D (Build date/time: Oct 25 2018)` → `Model: BCM5784` → `Loaded successfully` → `Link up: 1000 MBps, full duplex`。更正 docs/18「10.10 没有 BCM5722D」为 v3 结论；v4 的 kext-dev-mode=1 后已加载。
 - 同次启动 VoodooPS2 2.3.7 仍报 Identify TouchPad failed / ALPS E6 E7 → Synaptics 5.10 starting；v8 RehabMan 1.8.25（MinKernel 14.0.0–15.99.99）同时覆盖 10.10。
 - 10.10 日志 VoodooHDA/IOAudioFamily/Disabler/AppleHDA 0 行；桌面 e43a_diag.txt 仍缺（LaunchAgent 存在）。docs/27 §6。
+
+## 2026-12-24 00:37 — OpenCore 1.0.8 源码核对：prelink 依赖只按 identifier 查、不比版本；vtable 失败是缺依赖后果
+
+- `PrelinkedKext.c` ~1090–1113：`InternalCachedPrelinkedKext(Context, DependencyId)` 按 CFBundleIdentifier 查，缺则 log `Dependency ... was not found` 并 `continue`；不比较 OSBundleLibraries 版本（VoodooHDA 的 1.1fc9 vs IOAudioFamily 204.4 不挡）。
+- `Link.c` ~1808 `InternalPatchByVtables` 失败 → `Vtable patching failed` → EFI_LOAD_ERROR → 上层 `Prelinked injection ... Invalid Parameter`。与旧日志逐行吻合；v8 的 Libm→vecLib→IOAudioFamily→VoodooHDA 顺序可解析符号。docs/27 §7。
