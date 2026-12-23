@@ -238,3 +238,10 @@
 - 用户 00:52 明确“e43a 现在网口是和我另一台 r7000 的电脑网口相连的，所以要配静态 ip；现在 e43a 在黑苹果要联网只能靠两张无线网卡之一”。
 - 00:19 的 DHCP 改动系误判，已用 12-21 静态原样恢复：J: `8A248925…`（5,746 B）、K: `CBFCF77F…`（5,746 B）；WMI 读回 Manual=True / 192.168.1.2 / Router 192.168.1.1 / DHCP=False。
 - docs/27 §5 重写为“保留静态”，§6 引用同步；后续查无线方案（BCM4315 / MT7601U）写入 §8。
+
+## 2026-12-24 01:22 — 无线：按“找现成方案”查得 MT7601U 的 El Capitan 驱动包并放到 J:/K: 桌面；BCM4315 仅旧方案且受 SSDT-WIFI-DISABLE 影响
+
+- 用户 00:52：E43A 网口与另一台 R7000 直连需静态 IP（§5 已恢复 192.168.1.2）；macOS 上外网只能靠 BCM4315 或 USB MT7601U 之一。
+- MT7601U：chris1111/Wireless-Ralink-Panel-Utility V2（README 称支持 10.6.8–10.15，含 MT7601），从 release 正文 files/4242877 下载（19,180,391 B，md5 bc74b1dc…）；包内 Driver/EICapitan/RT2870USBWirelessDriver.kext 5.0.1.28（x86_64，DTSDK 10.10，Build 15G31，Team ZG5MN8MJ6A，含 148f:7601/760b personality，History 提到 10.11.6）；postinstall 按 uname -r 15. 选 EICapitan 装到 S/L/E + StartupItems + PrefPane + Applications。上游 DWA-160 README 警告勿用 bootloader 注入 RT2870（会冲突）。同作者新版 Wireless-MTUSBLegacy-WIFI 仅 Big Sur+、MT7601UFix 仅 macOS 13+，不适用。
+- 已复制到 J:/K: 桌面：Wireless-Ralink-Panel-Utility.pkg（两卷 md5 均 bc74b1dc… 回读一致）与拆出的 E43A_MT7601U/ 备用件（EICapitan 驱动 bin md5 b0df608a…、Info 5af9169e… 等，回读一致）。ESP/config 未改（仍 v8 C80EC85B…）。
+- BCM4315：InsanelyMac 310394/312448 需换 SL 的 IO80211Family + AirPort.framework + 停 airportd + Aerodrome，附件 403 需登录；khronokernel IO80211-Patches 无 4315；且 SSDT-WIFI-DISABLE 将 RP04.PXSX _STA 置 0 → 暂不动。docs/27 §8。
