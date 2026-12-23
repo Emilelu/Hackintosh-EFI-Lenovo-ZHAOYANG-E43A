@@ -8,7 +8,8 @@
 
 | 文件 | 大小 | MD5 | 用途 |
 |:---|---:|:---|:---|
-| **`oc-config-postinstall-v4-hardware-20261221.plist`** | 50,346 | `b09c69c1e82c9fb1355cbb8808674381` | **当前生效（12-21 14:19 写 ESP）**：v3 + FadtEnableReset + Debug.Target=0x43 + kext-dev-mode=1；10.11 静态 IP 见 docs/18；v5 已回滚 |
+| **`oc-config-postinstall-v6-xorboot-usbmap-20261223.plist`** | 50,947 | `97fa904c6ea1f736c15bfa08aa09d78e` | **当前生效（12-23 写 ESP）**：v4 + Kernel->Add USBInjectAll→USBMap.kext（10.11）+ Misc->Entries `XORBOOT Vista`；见 docs/24 |
+| `oc-config-postinstall-v4-hardware-20261221.plist` | 50,346 | `b09c69c1e82c9fb1355cbb8808674381` | 上一版（12-21 14:19 写 ESP）：v3 + FadtEnableReset + Debug.Target=0x43 + kext-dev-mode=1；v5 已回滚；v6 备份为 config.plist.bak_before_v6_20261223 |
 | `oc-config-postinstall-v5-lion-20261221.plist` | 51,218 | `a5664c0af4b4a28d72b2bfc73d7d493f` | **已回滚（Lion panic）**：DummyPowerManagement Lion-only + IOGraphics patch，别用（docs/22） |
 | `oc-config-postinstall-v3-hardware-20261221.plist` | 50,330 | `a8207a7dd74b81868aab9d209099bc8d` | 已被 v4 取代（19:32）：：v2 + ACPI EHC1/EHC2→EH01/EH02 + USBInjectAll + VoodooPS2 4 PlugIns + VoodooHDA/AppleHDADisabler + Lilu/ECEnabler/ACPIBatteryManager 1.90.1 + BCM5722D。见 docs/16 |
 | `oc-config-postinstall-v2-20261221.plist` | 44,702 | `f080c03a4c231b077482c9f09438db05` | 已被 v3 取代（19:06）：恢复 UHCI Block、去重复 10.11/10.10 条目、删 Quibble。见 docs/15 |

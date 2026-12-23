@@ -101,3 +101,13 @@
 - 修回 host Ethernet 192.168.1.1/24（此前只有 192.168.137.1）→ ping/WMI 192.168.1.2 恢复。
 - 复核 E43A：live config= v4 B09C69C1…；BCD 6 项（无 XP/Longhorn）；MBR=原始；p4 XP x64 在但无入口；J diag 在、K diag 缺。
 - 记录下一步优先级与 RetroLoader（ages2001/RetroLoader）纯 UEFI XP x64 方案评估（bugprogrammer 的 xorboot/CSM 路线在 OpenDuet 不适用）。
+
+
+## 2026-12-23 14:30 — 参考仓库结论 + XORBOOT Vista 中转 + USBMap（v6）
+
+- 参考 `bugprogrammer/ASUS-p8z77m-pro-...`：XP/Vista 的 xorboot/rEFInd 路线依赖真实 UEFI+CSM 与 MBR，本机 OpenDuet 无 CSM，不能照搬（docs/24 §1）。
+- 新增 `configs/oc-config-postinstall-v6-xorboot-usbmap-20261223.plist`（md5 97FA904C6EA1F736C15BFA08AA09D78E，ocvalidate 0）并写入 S:\EFI\OC\config.plist；备份 config.plist.bak_before_v6_20261223。
+- v6 改动：Kernel->Add[3] USBInjectAll.kext → USBMap.kext（10.11 legacy AppleUSBMergeNub，EH01 PR11-18 / EH02 PR21-26，PR13/PR23=255）；Misc->Entries 加 `XORBOOT Vista`（路径 …HD(1,GPT,187E69F1…,0x28,0x64000)/\EFI\XORBOOT\xorboot.efi）。
+- 已放 S:\EFI\XORBOOT\xorboot.efi（0.2.2 内嵌，1,529,856 B，md5 ACE80025…）与 xorboot.xor（198,398 B，md5 4D90652D…；第 1 项 Windows Vista Lite x64 → GPT8 \Windows\System32\Winload.efi）。
+- USBMap.kext Info.plist md5 047CE57A…；UHCI 两条 Block 保留。XORBOOT UEFI 不支持 XP/NT5；XP 仍无解。
+- 驱动方案/排错顺序/文件清单：`docs/24-20261223-XORBOOT中转与USBMap及驱动方案.md`。未重启；待用户实测 v6。
