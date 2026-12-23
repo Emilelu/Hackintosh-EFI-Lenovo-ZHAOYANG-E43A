@@ -245,3 +245,9 @@
 - MT7601U：chris1111/Wireless-Ralink-Panel-Utility V2（README 称支持 10.6.8–10.15，含 MT7601），从 release 正文 files/4242877 下载（19,180,391 B，md5 bc74b1dc…）；包内 Driver/EICapitan/RT2870USBWirelessDriver.kext 5.0.1.28（x86_64，DTSDK 10.10，Build 15G31，Team ZG5MN8MJ6A，含 148f:7601/760b personality，History 提到 10.11.6）；postinstall 按 uname -r 15. 选 EICapitan 装到 S/L/E + StartupItems + PrefPane + Applications。上游 DWA-160 README 警告勿用 bootloader 注入 RT2870（会冲突）。同作者新版 Wireless-MTUSBLegacy-WIFI 仅 Big Sur+、MT7601UFix 仅 macOS 13+，不适用。
 - 已复制到 J:/K: 桌面：Wireless-Ralink-Panel-Utility.pkg（两卷 md5 均 bc74b1dc… 回读一致）与拆出的 E43A_MT7601U/ 备用件（EICapitan 驱动 bin md5 b0df608a…、Info 5af9169e… 等，回读一致）。ESP/config 未改（仍 v8 C80EC85B…）。
 - BCM4315：InsanelyMac 310394/312448 需换 SL 的 IO80211Family + AirPort.framework + 停 airportd + Aerodrome，附件 403 需登录；khronokernel IO80211-Patches 无 4315；且 SSDT-WIFI-DISABLE 将 RP04.PXSX _STA 置 0 → 暂不动。docs/27 §8。
+
+## 2026-12-24 01:42 — 背光调研：Dortania SSDT-PNLF/WhateverGreen 为 Intel 路线；RehabMan ACPIBacklight 只取到 3.0.4（早于 10.11+ 的 3.0.5 改动）；未改 ESP
+
+- 10.11 AppleBacklight/AppleBacklightExpert 已加载、SSDT-PNLF 已启用；`AppleBacklightDisplay::probe` @0x175e 先查 gIOFBHaveBacklight（0x1772），0x17ee testb 0x8/je 0x1818 检查 builtin 位；diag IODisplayConnectFlags=<84410000> 缺 0x800。
+- 网上方案：Dortania 用 PNLF(APP0002)+WhateverGreen（Intel iGPU，不适用本机 NVIDIA Tesla）；RehabMan ACPIBacklight（com.darwin.driver.ACPIBacklight，IONameMatch=backlight/IOACPIPlatformDevice），仓库 2015-10-18 bump 3.0.5、2015-10-31 install to /L/E on 10.11+；Wayback 只找到 2015-1001 zip（3.0.4，2015-10-02，DTSDK 10.8，md5 f30b08b6…/7ca32a78…），无 3.0.5+ 二进制，未安装。
+- 自研候选仅记录：9B `f645c9087424498b07`→`f645c9089090498b07` 在 10.11 bin @0x17ee/kernelcache 0xee57ee、10.10 bin @0x1c6e/kernelcache 0xe12c6e 各 1 次；因 gIOFBHaveBacklight 前置条件且非网上验证方案，不写入 config。docs/27 §9。
