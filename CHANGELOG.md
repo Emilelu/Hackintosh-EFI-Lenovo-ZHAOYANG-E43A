@@ -334,3 +334,7 @@
 
 - 12h 版 pid 1588 停止（心跳 3945s 正常）；72h 版 20:55:50 启动 pid 3584：LOCK+DISMOUNT+写 PRI/ALT 0x80002100，心跳 150s 仍 0x80002100。覆盖至约 12-27 04:55 CST。
 - 终检：CFG C80EC85B… 不变；Kexts 15 目录齐全；ACPI 6 文件含 6ca224fc…；v7 备份 5a1b99b5…；RLDR/RLDR.INI 与桌面包哈希全对。docs/27 §22。
+
+## 2026-12-24 04:59 — round 38：v8 逐条路径终检通过（15 条 Kernel->Add + 3 条 ACPI->Add 全部存在，missing=0）
+
+- 核对 BundlePath/PlistPath/ExecutablePath 存在；CFG md5 C80EC85B…；holder pid 3584 心跳 225s 0x80002100。docs/27 §23。
