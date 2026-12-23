@@ -149,6 +149,9 @@ multi(0)disk(0)rdisk(0)partition(4)\WINDOWS="Windows XP Professional x64 Edition
   - 绝对物理偏移 = p4 起始 53,226,766,336 + 上述卷内偏移。
 - 这说明：**OpenDuet 兼容性和真正的 AHCINT/AHCI 硬件路径仍未验证**（该轮 QEMU 用 `-machine pc` 的 IDE 盘，RLDR 只显示了 AHCINT 驱动列表，未证明它在 AHCI 上工作），但 RLDR 的 UEFI 路径、GPT/RLDR.INI 解析、ntoskrnl 加载在 OVMF 上已被证实；这条补丁是让目标机 NTFS XP 能继续加载的必要前置。
 
-### 6.4 Q35 + AHCI 的 OVMF 复测（进行中）
+### 6.4 Q35 + AHCI 的 OVMF 复测
 
 - 用 `-machine q35` + `-device ide-hd,bus=ide.0`（ICH9 AHCI，QEMU 的 device id 是 2922 而非目标 2929）启动同一测试盘，换全新 OVMF vars（否则会落 UEFI Shell，因为旧 Boot0001 是 IDE 路径）。结果：**蓝屏 STOP 0x000000A5（ACPI_BIOS_ERROR）**——"The BIOS in this system is not fully ACPI compliant..."。这是在磁盘驱动之前/早期的 ACPI 兼容问题，Q35+OVMF 的 ACPI 表与这份 XP x64 不兼容，**没走到 AHCINT**。所以 AHCINT 在真正 ICH9 AHCI 上的行为仍只能靠目标机/其他环境实测。IDE 机器的 QEMU 测试（§6.3）已经证明 RLDR stub、GPT、RLDR.INI、ntoskrnl 加载和 Windows 启动画面这段链路。
+
+- 换 `-machine pc` + `-device ich9-ahci,id=ahci`（QEMU 的 ICH9 AHCI，PCI 8086:2922）+ `-device ide-hd,drive=hd0,bus=ahci.0` 的复测：另建 `xpvol-ahci.img`（xpvol-test.img 的克隆上 ntfscp 一份只给测试的 hive：CriticalDeviceDatabase 加 `pci#ven_8086&dev_2922&cc_0106`、`pci#ven_8086&dev_2922`、`pci#cc_010601` → Service=AHCINT；md5 8087923E…，目标机不改）。串口日志显示 RLDR 枚举 4 分区、21/21 boot drivers 含 `AHCINT.sys`、`ntload kernel entry 0x0143e0e0` → `jumping to kernel`；屏幕从 t=30s 到 480s 全是 1024×768 的 4e36d9f887 帧（与 IDE 测试的 XP 启动画面同 hash）——没有 STOP A5，也没到桌面。结论：i440FX 上挂 ich9-ahci 不会触发 q35 的 ACPI STOP A5，能走到 XP splash；但和 IDE 一样停在那里，**AHCINT 是否真的接管 2922 仍未证实**（真机才是判据）。
+- 平行 15 分钟（900 s）IDE 长测（全新 OVMF vars）：t=90s 到 900s 一直是同一 XP splash 帧。QEMU/TCG 下这份 XP x64 只到 splash 到不了桌面（IDE 也如此），不能以 QEMU 未到桌面判 AHCINT 失败。

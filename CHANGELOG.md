@@ -136,3 +136,9 @@
 - 仍未验证：OpenDuet 上的 RLDR stub；Q35/AHCI 下 AHCINT 是否接管；XP 桌面。docs/26 §6。
 
 - Q35+OVMF 复测：XP x64 蓝屏 STOP 0x000000A5（ACPI_BIOS_ERROR），未到 AHCINT；AHCINT 真 AHCI 仍待目标机实测。
+
+## 2026-12-23 17:52 — QEMU i440FX + ich9-ahci 到 XP splash；Clash Verge 切节点后 push
+
+- 加 `-device ich9-ahci,id=ahci`（8086:2922）+ 测试版 CDD hive：RLDR 21/21 boot drivers 含 AHCINT → XP splash（1024×768 4e36d9f887），480s 不变、无 STOP A5；IDE 900s 长测同。仍不能证 AHCINT 真接管。
+- 本机 Clash Verge：当前 profile [TW&SG] 落云（136 节点 99 活）可用；节点从存盘上的死节点 纯净住宅家宽₄ 切到 纯净住宅家宽₆（6 次全 200，中位 0.58s；香港 ₁ 偶发 5–20s 已弃），写回 profiles.yaml selected。egress 36.225.45.243 Taiwan Banqiao。
+- git: origin/main 5dcc901 与本地一致（已 push）；随后 docs/26 §6.4 更新 commit 再 push。
