@@ -57,16 +57,19 @@ multi(0)disk(0)rdisk(0)partition(4)\WINDOWS="Windows XP Professional x64 Edition
 
 验证：用 Python Registry 读回 `C:\Windows\Temp\xp_system_after_v7.hive`（从 N: 复制出的最终 hive）确认以上键值都在。hive md5 最终 `0553C2DEF14343B414B235C4F48ADFDC`（写回 N: 之后）。
 
-### 2.4 还差的关键一环：AHCI x64 存储驱动（未解决）
+### 2.4 AHCI x64 存储驱动：已找到并离线安装 AHCINT 1.8
 
-- 目标机 SATA = ICH9M AHCI，8086:2929；Win8.1 绑定 storahci。XP x64 镜像里只有 `atapi.sys`/`intelide.sys`/`pciidex.sys`（IDE 路线），**没有 msahci/iaStor**。XP x64 SP2 ISO 的 AMD64 目录只有 `ATAPI.SY_`、`PCIIDE.SY_`、`PCIIDEX.SY_`，无 AHCI。
-- 试过/查过（都还不可用）：
-  - Alter UniATA 0.47a（`BusMaster_v47a.rar`）：里面的 `uniata.sys` 是 **PE32 i386**，包内无 x64，不能给 XP x64。
-  - Win8.1 DriverStore 的 `iaStorV.sys` 8.6.2.1019 x64（412,000 B）：imports 与 XP x64 ntoskrnl 对比缺 **3 个** `IoInitializeWorkItem`、`IoSizeofWorkItem`、`IoUninitializeWorkItem`（Vista+ API）；不能加载。
-  - Vista 的 `iaStorV.sys` 6.2.0.1019 x64（290,872 B）：113 个 ntoskrnl imports 在 XP x64 全都有（0 missing），**但它的 INF 只列 ICH7/ICH8 等，无 2929（0 处）**；是否在二进制内部支持 2929 未知（2007 年驱动，`strings` 也无 ICH9）。→ 未集成。
-  - Vista/Win7 的 `msahci.sys`（6.0/6.1 x64）：imports 来自 `PCIIDEX.SYS` 的 20–21 个 `AtaPort*`（Vista 的 ATA port 驱动栈），而 XP x64 的 `pciidex.sys` 只导出 4 个 `PciIdeX*` 函数 → 不能加载。
-- 结论：**现在还缺 XP x64 能用的 ICH9 AHCI 驱动**（最有希望的是 XP 时代的 Intel Matrix Storage Manager 8.x/7.5 x64 `iaStor.sys`；本轮主机的 GitHub/外网断断续续，没拿到安装包）。在拿到并离线集成（`Services\iaStor` Start=0 Group=SCSI Miniport + `CriticalDeviceDatabase` 2929 条目）之前，选 RetroLoader XP **预计会 0x7B INACCESSIBLE_BOOT_DEVICE**；不要把它当作「XP 已能启动」。
-- 另外：MBRGPTNT v1.3 x64 的源码和二进制里都**没有 `RLDRGPT` 字符串**（已 strings/源码双向查过），而 RetroLoader README 说「RLDR passes RLDRGPT= … MBRGPTNT v1.3 points the kernel's ARC boot device」。两者怎么对接未验证——可能靠 \SystemRoot/ARC 名称解析的其它路径，也可能是上游不同实现。这是第二个不确定点，需实机（或 QEMU+OVMF）验证。
+- 目标机 SATA = ICH9M AHCI 8086:2929；Win8.1 绑定 storahci。XP x64 镜像里只有 `atapi.sys`/`intelide.sys`/`pciidex.sys`（IDE 路线），**没有 msahci/iaStor**。XP x64 SP2 ISO 的 AMD64 目录只有 `ATAPI.SY_`、`PCIIDE.SY_`、`PCIIDEX.SY_`，无 AHCI。
+- 走不通的候选：Alter UniATA 0.47a 只有 i386；Win8.1 iaStorV 8.6.2.1019 缺 3 个 XP ntoskrnl 导出（IoInitializeWorkItem/IoSizeofWorkItem/IoUninitializeWorkItem）；Vista iaStorV 6.2 的 imports 虽全，但 INF 和二进制里都找不到 2929；Vista/Win7 msahci 的 AtaPort* imports 在 XP pciidex 里没有。
+- **已安装：AHCINT 1.8.0.0 amd64**（`Retro-Driver-Consortium/rdc-ahciwin` 的 `bin/2KXP/amd64/ahcint.sys`，65,616 B，SHA256 `2cf51253f2e3d5186c419d232bfcc5302fd9caf4adf0d0bb4a62a63bd9125458`）。这是 RetroLoader README 点名的 AHCINT；README 写明支持 XP x64/Server 2003 x64 的 boot AHCI，INF v1.8 的 amd64 设备表含 `PCI\VEN_8086&DEV_2929&CC_0106`（还有 0104/0180）。
+- 已核对：AHCINT 的 imports 在 XP x64 上全部可解析（NTOSKRNL 18 个 0 missing；SCSIPORT.SYS 11 个 0 missing），PE subsystem 5.2、machine x86-64。README 说 x64 版为 test-signed；XP x64 不强制驱动签名（MBRGPTNT README 同结论），但仍需实测。
+- 离线安装（16:35 前后，写回 `N:\WINDOWS\system32\config\system`；最终 hive md5 `C1650907E5101055355A82D1AA9305B4`，含 AHCINT 的副本 `C:\Windows\Temp\xp_system_after_v7_ahcint.hive`）：
+  - 文件 `N:\WINDOWS\system32\drivers\AHCINT.sys`（=6f5616 B）
+  - `ControlSet001\Services\AHCINT`：Type=1、Start=0、ErrorControl=1、Tag=40、Group=`SCSI Miniport`、ImagePath=`System32\drivers\AHCINT.sys`、DisplayName=`AHCINT SATA AHCI Storage Controller (x64)`
+  - `...\Services\AHCINT\Parameters\PnpInterface\5`=1；另按 txtsetup.oem 的 `[Config.scsi.AHCINT]` 抄了 Tag/Type/Start/Group/ErrorControl 这些值。
+  - `ControlSet001\Control\CriticalDeviceDatabase\pci#ven_8086&dev_2929&cc_0106`（另加 `cc_0104` 与不带 CC 的）：Service=`AHCINT`、ClassGUID=`{4D36E97B-E325-11CE-BFC1-08002BE10318}`（INF 的 SCSIAdapter GUID）
+  - 没有为改 hive 再动 Enum\Root 的 ACL（AHCINT 不需要 PnP root 子键）。
+- 其余链路仍不确定：**MBRGPTNT v1.3 x64 的源码/二进制里都没有 `RLDRGPT` 字符串**（已查），而 RetroLoader README 说 RLDR 把磁盘 GUID 放在 `RLDRGPT=` load option、MBRGPTNT v1.3 会据此把 ARC boot device 指到它的卷并给 C:。可能对接依赖其它机制（例如 XP x64 自身对 GPT 数据盘的支持 + 内核 ARC 名解析），**需实机验证**。另外 RLDR 的 UEFI stub 在 OpenDuet 上能否拿到 BlockIo/GOP、退出 BootServices 后正常接力，也完全未实测。所以「XP 能启动」仍待验证，但缺 AHCI 驱动这个已确认的硬伤已经补上。
 
 ## 3. Lion 遗留项（v7，待用户实测）
 
@@ -86,7 +89,7 @@ multi(0)disk(0)rdisk(0)partition(4)\WINDOWS="Windows XP Professional x64 Edition
 
 1. 打开 OC 菜单：先选 **Windows（8.1）** 确认一切正常；检查 `S:\EFI\OC\config.plist` md5=5A1B99B5…。
 2. 选 **Hackintosh (Lion)**：v7 的 60s/panic 是否改善（先看时间与屏）。若 panic，请拍照并记录；回滚 v6 即可（8.1 仍可进）。
-3. 选 **RetroLoader XP**：预期会因缺 AHCI x64 驱动失败（0x7B/蓝屏），请记录错误码；若出现 RLDR 菜单/日志，则可回传屏照，帮助定位 OpenDuet 兼容性。
+3. 选 **RetroLoader XP**：AHCINT 已装，但整条链未验证。请记录：是否出现 RLDR 菜单/日志、是否蓝屏 0x7B、是否进 XP 安装后首次启动（可能还要 PnP 认新硬件）——把屏拍下来最有用。
 4. 选 **XORBOOT Vista** 和 10.11 的 USBMap 是 v6 旧账，仍待验证。
 5. 若需再进 Lion 前 Windows 挂过 L:（但本轮已禁用 Hfsplus）：在该 Windows 会话里重新执行 finalize（或允许 Paragon 时按旧流程），然后不再碰 L:。
 

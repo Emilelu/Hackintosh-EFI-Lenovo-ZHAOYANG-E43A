@@ -120,3 +120,10 @@
 - **XP 仍未可启动**：缺 XP x64 AHCI 驱动。Win8.1 的 iaStorV 8.6.2.1019 缺 3 个 XP ntoskrnl 导出；Vista iaStorV 6.2 imports 通过但 INF/二进制无 2929；Vista/Win7 msahci 需 AtaPort（XP 无）；UniATA 0.47a 只有 i386。MBRGPTNT 里也找不到 README 说的 RLDRGPT 字符串。预计 0x7B，需实测确认。
 - Lion fsck：`Hfsplus`/`HfsplusRec` Start 由 3/2 改为 4（禁用，重启生效；当前会话仍 Running 停不掉）；运行 `lion_finalize_fsck.ps1` 把 p3 主/备卷头写回 0x80002100（journal clean；16:07 一次，之后因 Get-PSDrive 枚举又被清回，最终再跑一次，结果见 docs/26）。
 - 新增 `docs/25-20261223-黑苹果驱动分项执行方案.md`（按用户 6 节提纲：硬件确认/触摸板/背光/有线/无线/顺序/最小风险/10.7–10.11 差异/需实测清单）与 `docs/26-20261223-v7-RetroLoader与Lion修复尝试.md`。未重启；待用户按 docs/26 §4 验证。
+
+## 2026-12-23 16:38 — XP x64 AHCI 驱动补齐：AHCINT 1.8（ages2001）
+
+- 找到 `Retro-Driver-Consortium/rdc-ahciwin`（AHCINT）：`bin/2KXP/amd64/ahcint.sys`，65,616 B，SHA256 `2cf51253…125458`，v1.8.0.0；INF amd64 逐项含 `PCI\VEN_8086&DEV_2929&CC_0106`。
+- imports 核对：XP x64 ntoskrnl 18 个、scsiport 11 个均 0 missing；subsystem 5.2 x64。
+- 已拷到 N:\WINDOWS\system32\drivers\AHCINT.sys，并离线写 XP SYSTEM hive：Services\AHCINT（Type=1 Start=0 ErrorControl=1 Tag=40 Group=SCSI Miniport ImagePath=…）+ Parameters\PnpInterface\5=1 + CriticalDeviceDatabase `pci#ven_8086&dev_2929&cc_0106` 等三条（Service=AHCINT, ClassGUID {4D36E97B-…}）。最终 hive md5 C1650907E5101055355A82D1AA9305B4；副本 xp_system_after_v7_ahcint.hive。
+- 仍未验证：MBRGPTNT v1.3 无 RLDRGPT 字符串的对接疑点、OpenDuet 上 RLDR 的 BlockIo/GOP/ExitBootServices 是否可用、AHCINT test-signed 驱动在 XP x64 能否加载。需用户重启实测。
