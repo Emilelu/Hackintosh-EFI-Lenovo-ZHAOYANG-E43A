@@ -297,3 +297,8 @@
 ## 2026-12-24 03:50 — Lion 卷锁 holder 改为 12 小时版（pid 1588）
 
 - 3 小时版 pid 1016 心跳到 540s 均 0x80002100 后停止；12 小时版 lion_hold.ps1 4,788 B md5 3a27f97b…（2880×15s）03:49:49 启动 pid 1588：LOCK+DISMOUNT+写主卷头 0x80002100，ALT 已设，03:50:04 心跳双 0x80002100。期间勿访问 L:。docs/27 §15.1。
+
+## 2026-12-24 04:04 — round 26：v8 kext 符号级核对（10.10/10.11）——依赖链自洽；10.11 VoodooPS2Keyboard 的 3 个 IOHIKeyboard 符号仅 vtable 引用，OC vtable patch 处理，不改 v8
+
+- 10.11 VoodooHDA 190 缺失符号全由注入 IOAudioFamily/vecLib/Libm 提供；IOAudioFamily `_vDSP_vadd`→vecLib；vecLib 9 个→Libm；ECEnabler 9→Lilu+2 占位；其余 2 占位。10.10 VoodooHDA/IOAudioFamily 0 缺失。
+- VoodooPS2Keyboard 1.8.25 在 10.11 缺 3 个 IOHIKeyboard 方法（10.11 IOHIDFamily 2.0.0 未导出；10.10 有）；1.8.28 同样；otool 无直接调用，OC Link.c 注释 missing symbol 不报错 + Vtables.c patch。docs/27 §16。
