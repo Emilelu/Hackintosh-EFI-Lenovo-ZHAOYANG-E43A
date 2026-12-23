@@ -210,3 +210,10 @@ multi(0)disk(0)rdisk(0)partition(4)\WINDOWS="Windows XP Professional x64 Edition
 - 至此 QEMU 能到的最远处就是「过 srv.sys/ipnat 后的小徽标画面」，未到登录屏（NTLDR 基线 30 s 到 1024×768 登录屏）。
 - 已排除的变量链：ndisuio 卡点=e1G5132e（E1000 驱动）；过它后，小徽标画面只在 noNIC+gopfb 出现（其它组合停 1280×800 大 splash）。下一层卡点未定位。
 
+### 6.12 2026-12-23 20:48–21:27 — FAT32 卷对照：仍到不了登录屏，反而先停在 ndisuio
+
+- 为复现上游唯一标“XP x64 到桌面”的配置（FAT32），用 macOS hdiutil 挂 NTFS 卷只读 + `newfs_msdos -F 32 -b 4096` 的 4,285,338,624 B FAT32 卷（1044181 簇），`cp -R` 整棵 XP 文件树（2.6 GB，10 分钟）；`retro-fat32.img` = gopblog ESP（/VIDEO=GOP /BOOTLOG）+ 该 FAT32 p4。
+- Class 3（`-vga none -device bochs-display`）跑：ntbtlog 84 行，**fastfat.sys 替代 ntfs.sys**、无 e1G5132e，仍停在 ndisuio；屏幕 dd9dc85a85（1280×800 黑屏+光标）到 480 s。
+- 1200 s 长测：13 张截图全 dd9dc85a85 → 不是慢，是停住。
+- 结论：FAT32 没复现“到桌面”，比 NTFS Class 3（93 行到 srv）更早停。本地 QEMU/OVMF 与上游测试条件仍有差别（安装来源/驱动集/QEMU 版本等）；本轮起不再在 QEMU 深挖，待用户重启真机看。
+

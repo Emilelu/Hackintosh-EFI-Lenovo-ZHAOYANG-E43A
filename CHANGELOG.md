@@ -179,3 +179,8 @@
 
 - 13 张截图 t=120–1200 s 均 4bac9aac23 → 不是慢，是停住。QEMU 最远到“过 srv/ipnat 的小徽标”，未到登录屏。docs/26 §6.11。
 
+## 2026-12-23 21:27 — FAT32 卷对照：没到登录屏，反停在 ndisuio
+
+- 制作 4.28GB FAT32 XP 卷（hdiutil+newfs_msdos -F 32，cp -R 2.6GB）→ retro-fat32.img；Class 3 跑 ntbtlog 84 行（fastfat.sys，无 ntfs.sys，无 e1G），停 ndisuio，屏幕 dd9dc85a85 黑屏光标；1200s 长测同。
+- 未复现上游“XP x64 FAT32 到桌面”。docs/26 §6.12。
+
