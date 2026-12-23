@@ -270,3 +270,9 @@
 ## 2026-12-24 02:37 — 诊断脚本升级为 v8 复检版并部署到 J:/K:（旧版留 bak，未运行）
 
 - `Users\emilelu\e43a_diag.sh` 557 B（b14fd1e1…）→ 1,164 B（4d9ef545…，ASCII/LF，sh -n 通过，两卷回读一致）；备份 `e43a_diag.sh.bak_before_v8_20261224`。新增 kextstat 过滤（voodoo/IOAudio/vecLib/Libm/RT2870/ACPIBacklight 等）、csrutil、nvram boot-args、ioreg brightness/RawBrightness/AppleBacklightDisplay。docs/27 §12。
+
+## 2026-12-24 03:03 — round 22：候选 SSDT-PNLF-ACPIBacklight.aml 已入 S: ESP ACPI（未被 v8 引用）；用户安装脚本放两卷桌面；ACPIBacklight 3.0.5 复现构建一致，347 个未定义符号全为 dynamically looked up
+
+- `S:\EFI\OC\ACPI\SSDT-PNLF-ACPIBacklight.aml` 416 B md5 6CA224FC…；config 仍 v8 C80EC85B… 不含该条目。
+- `Desktop\E43A_ACPIBacklight\install_acpibacklight.sh` 1,070 B md5 a0009d86…（J:/K: 一致），装 /Library/Extensions、kextcache -i /，带 uninstall。
+- 10.8 SDK 头注入构建得 81,088 B e9acdb7a…（349 符号含 2 个 Dispatch(IORPC)）；默认 SDKROOT=macosx 干净重建仍为 80,992 B 83bc2d37…（347 符号）。nm -m 两版全部 dynamically looked up；选用 83bc2d37…。docs/27 §13。
