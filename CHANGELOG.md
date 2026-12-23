@@ -211,3 +211,7 @@
 - 触摸板：S:\EFI\OC\Kexts\VoodooPS2Controller.kext 整体换 RehabMan 2016-1208 v1.8.25 整包（无 VoodooInput，8 文件）；config 删 v7 的 VoodooInput 条目，Controller+3 插件 MinKernel 14.0.0–15.99.99（Lion 不动）。
 - 音频根因（旧 OC 日志 opencore-2026-12-17-173414.txt）：`OCAK: Dependency com.apple.iokit.IOAudioFamily was not found for kext org.voodoo.driver.VoodooHDA` → `Prelinked injection VoodooHDA.kext - Invalid Parameter`。解码 J: prelinkedkernel（LZVN，42,876,928 B）确认无 IOAudioFamily / vecLib / Libm。
 - v8 Kernel->Add 新增（都限 10.11）：Libm.kext → vecLib.kext → IOAudioFamily.kext（10.11 原文件）→ 原 VoodooHDA 前。config v8 md5 c80ec85b… 52,656 B，ocvalidate 0 issue；备份 config.plist.bak_before_v8_20261224（v7 5a1b…）、Kexts\VoodooPS2Controller.kext.bak_before_v8。docs/27。
+
+## 2026-12-24 00:10 — 10.10 缓存核查：已含 IOAudioFamily/vecLib/Libm（v8 音频链仅限 10.11）
+
+- 解码 K: prelinkedkernel（15,266,436 B，md5 8C4239C5… → 40,411,136 B）：IOAudioFamily 203.3 / vecLib 1.2.0 / Libm 1 均在缓存内；还见旧 VoodooHDA 2.7.3 标识（S/L/E 现无此 kext）。10.10 不属缺依赖；v8 三条音频 kext MinKernel=15.0.0 不影响 10.10。docs/27 §4。
