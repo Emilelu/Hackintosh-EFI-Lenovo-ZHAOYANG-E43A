@@ -354,3 +354,7 @@
 ## 2026-12-24 05:44 — round 42：OpenCore 预留注入空间按 config 动态计算；v8 15 条 kext 估算 ReservedExeSize≈1.86 MB（远低于 256 MiB 上限），544,768 只是 v6 时代数值
 
 - 源码：OcKernelLoadKextsAndReserve/PrelinkedReserveKextSize/MachoGetExpandedImageSize 计算，OcKernelReadAppleKernel 以 ReservedInfoSize+ReservedExeSize+LinkedExpansion 扩容内核缓冲；不足时 EFI_BUFFER_TOO_SMALL。docs/27 §27。
+
+## 2026-12-24 05:50 — round 43：新线索 NTDEV Windows XP UEFI Patch X64 实为 i386 PE32（machine 0x14c / PE32 0x10b），不适用于 x86_64 OpenDuet
+
+- 下载 archive.org windows-xp-efi-patch-x64 ISO 1,021,952 B md5 d54c29e9…；内含 bootx64.efi 323,072 B fc1a1f54…、winload.efi 308,736 B 47d9a933…、boot.ini（/USENEWLOADER）。objdump -f => coff-i386。排除。docs/28 §5。
