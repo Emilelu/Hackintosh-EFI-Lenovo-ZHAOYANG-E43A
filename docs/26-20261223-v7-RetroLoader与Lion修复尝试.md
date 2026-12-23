@@ -155,3 +155,11 @@ multi(0)disk(0)rdisk(0)partition(4)\WINDOWS="Windows XP Professional x64 Edition
 
 - 换 `-machine pc` + `-device ich9-ahci,id=ahci`（QEMU 的 ICH9 AHCI，PCI 8086:2922）+ `-device ide-hd,drive=hd0,bus=ahci.0` 的复测：另建 `xpvol-ahci.img`（xpvol-test.img 的克隆上 ntfscp 一份只给测试的 hive：CriticalDeviceDatabase 加 `pci#ven_8086&dev_2922&cc_0106`、`pci#ven_8086&dev_2922`、`pci#cc_010601` → Service=AHCINT；md5 8087923E…，目标机不改）。串口日志显示 RLDR 枚举 4 分区、21/21 boot drivers 含 `AHCINT.sys`、`ntload kernel entry 0x0143e0e0` → `jumping to kernel`；屏幕从 t=30s 到 480s 全是 1024×768 的 4e36d9f887 帧（与 IDE 测试的 XP 启动画面同 hash）——没有 STOP A5，也没到桌面。结论：i440FX 上挂 ich9-ahci 不会触发 q35 的 ACPI STOP A5，能走到 XP splash；但和 IDE 一样停在那里，**AHCINT 是否真的接管 2922 仍未证实**（真机才是判据）。
 - 平行 15 分钟（900 s）IDE 长测（全新 OVMF vars）：t=90s 到 900s 一直是同一 XP splash 帧。QEMU/TCG 下这份 XP x64 只到 splash 到不了桌面（IDE 也如此），不能以 QEMU 未到桌面判 AHCINT 失败。
+
+### 6.5 2026-12-23 18:05–18:23 — `/BOOTLOG` 证明 XP 内核已跑起来；`/VIDEO=GOP` 到 1280×800 splash
+
+- `/SOS` 加到 RLDR.INI 的选项里：屏幕仍是 XP splash，没有出现驱动名单（不再用）。
+- `/BOOTLOG` 有效：用 `retro-bootlog.img`（`retro-test.img` 的克隆，ESP 换成 `esp_bootlog.img`，p4 重新 dd 回 `xpvol-test.img`）启动后，p4 上写出 `\WINDOWS\ntbtlog.txt`（8,752 B，UTF-16LE，85 行，时间戳 10:07:13Z = 18:07 CST）。日志从 ntoskrnl/hal/KDCOM、ACPI/pci 开始，经过 atapi、**AHCINT**、disk、**mbrgptnt**、Ntfs、NDIS 等，最后一行是 `Loaded driver \SystemRoot\system32\DRIVERS\ndisuio.sys`；中间有若干 `Did not load driver`（NDProxy/Sfloppy 等）。说明 XP x64 内核确实在 RLDR 交接后运行起来了：ACPI、PCI、ATAPI、AHCINT、mbrgptnt、NTFS 全部加载，ntbtlog.txt 本身已写到 NTFS 卷（GPT 卷经 mbrgptnt 可读写）。没有蓝屏，屏幕仍停在 splash（尚未证明 ndisuio.sys 就是挂起点，ntbtlog 可能缓冲）。
+- `/VIDEO=GOP`（强制 Class 3 路径）：串口 `UEFI: VBE 0x00000200, mode 0x00000141: 1280x800x32, LFB 0x80000000, pitch 5120`、`display: GOP frame buffer + VBE shim (Class 3)`；从 t=120s 起屏幕是 **1280×800** 的 XP x64 启动画面（hash 00fbce5617；此前 AUTO/ROM 路径是 1024×768 的 4e36d9f887）。到 480s 仍停 splash，没到桌面。
+- 核对了 XP hive 里 gopfb 注册与 upstream `gopfb.reg` 一致（Type 1、Start 1、ErrorControl 0、Group Video；Device0 InstalledDisplayDrivers=framebuf.dll、1280x800x32@60、Device Description=RLDR GOP Frame Buffer）。但 BOOTLOG 那次（ROM 路径）的 ntbtlog 里没有 gopfb 的记录（只有 vgapnp.sys 等）——GOP 路径下 gopfb 是否真正加载尚未证实。
+- 目前 QEMU 复现的上限：RLDR 加载 ntoskrnl 与 21 个 boot drivers → XP 内核运行、加载驱动、写 ntbtlog → 停在 splash。ROM 与 GOP 两条显示路径都到 splash 后停住（TCG、QEMU ACPI 或某驱动/显示切换都有可能），只能等真机重启验证。

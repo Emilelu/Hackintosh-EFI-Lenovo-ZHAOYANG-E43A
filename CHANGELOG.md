@@ -142,3 +142,9 @@
 - 加 `-device ich9-ahci,id=ahci`（8086:2922）+ 测试版 CDD hive：RLDR 21/21 boot drivers 含 AHCINT → XP splash（1024×768 4e36d9f887），480s 不变、无 STOP A5；IDE 900s 长测同。仍不能证 AHCINT 真接管。
 - 本机 Clash Verge：当前 profile [TW&SG] 落云（136 节点 99 活）可用；节点从存盘上的死节点 纯净住宅家宽₄ 切到 纯净住宅家宽₆（6 次全 200，中位 0.58s；香港 ₁ 偶发 5–20s 已弃），写回 profiles.yaml selected。egress 36.225.45.243 Taiwan Banqiao。
 - git: origin/main 5dcc901 与本地一致（已 push）；随后 docs/26 §6.4 更新 commit 再 push。
+
+## 2026-12-23 18:20 — XP x64 `/BOOTLOG` 落盘 + `/VIDEO=GOP` 到 1280×800 splash
+
+- `ntbtlog.txt` 已从 QEMU 的 XP 卷读出（85 行）：ntoskrnl/hal/ACPI/pci/atapi/AHCINT/disk/mbrgptnt/Ntfs 等加载，末行 ndisuio.sys。证明 RLDR 交接后 XP x64 内核确实运行且能经 mbrgptnt 读写 GPT 卷。
+- `/VIDEO=GOP`：VBE shim 1280x800x32 LFB 0x80000000 pitch 5120；XP splash 变 1280×800（hash 00fbce5617），480s 仍停 splash。gopfb hive 注册与上游 gopfb.reg 一致。
+- /SOS 无输出。docs/26 §6.5。
