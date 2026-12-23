@@ -197,3 +197,10 @@ multi(0)disk(0)rdisk(0)partition(4)\WINDOWS="Windows XP Professional x64 Edition
 - 截图：t=120 起 00fbce5617（1280×800 大 splash）到 480 s 不变，与 noNIC 的 4bac9aac23（640×480 小徽标）不同。即过了 ndisuio 后还有一层分叉：无网卡配置才显示小徽标画面，有网卡（哪怕服务禁用）仍停大 splash。疑与网卡硬件的 PnP 枚举/未知设备有关，待查。
 - 目标机真机硬件（WMI）：NIC = Broadcom NetLink 1698 (14E4:1698) + Broadcom 802.11g 4315 (14E4:4315)，GPU = NVIDIA NVS 3100M (10DE:0A6C)，AHCI 2929（8086:2929）。**没有 Intel e1000** → QEMU 的 e1G 卡点真机不会遇到；但真机有 Broadcom 网卡（XP 若无驱动就是“无驱动网卡设备”），仍需用户重启看。
 
+### 6.10 2026-12-23 20:09–20:17 — noNIC + gopfb 禁用：回到 1280×800 大 splash（小徽标画面需 gopfb）
+
+- 盘 `retro-nonnicngf.img` = `retro-gopblog.img` 的 p4 换成 `xpvol-nogopfb.img`（gopfb Start=4），`-vga std -nic none`。
+- ntbtlog 93 行（12:10:54）：无 gopfb、无 e1G5132e，有 vgapnp；过 ndisuio 到 srv/ipnat。
+- 截图 t=120 起为 00fbce5617 大 splash（1280×800）到 480 s → 与 noNIC（有 gopfb）的 4bac9aac23 小徽标（640×480）不同。**640×480 小徽标是 gopfb 加载后才出现的显示切换**；没有 gopfb 就回到大 splash。
+- 目前唯一出现小徽标的配置 = noNIC + gopfb（6.8）。继续 1200 s 长测看它是否只是慢/能否到登录屏。
+

@@ -170,3 +170,8 @@
 - 目标机 reg load 改 hive 副本 E1000 Start 3→4（回读 4），生成 retro-e1000off.img：ntbtlog 94 行无 e1G5132e，过 ndisuio 到 srv/ipnat；屏幕 00fbce5617 大 splash 到 480 s（noNIC 才是 4bac9aac23 小徽标）。
 - 真机硬件：Broadcom NetLink 1698 + Broadcom 4315 无线、NVIDIA NVS 3100M、AHCI 2929 → 无 Intel e1000，e1G 卡点不会在真机出现。docs/26 §6.9。
 
+## 2026-12-23 20:17 — noNIC + gopfb 禁用：回到 1280×800 大 splash
+
+- retro-nonnicngf.img（xpvol-nogopfb 的 p4，-vga std -nic none）：ntbtlog 93 行无 gopfb 无 e1G，过 ndisuio 到 srv/ipnat；截图 00fbce5617 大 splash 到 480 s。
+- 说明 4bac9aac23 的 640×480 小徽标（noNIC 6.8）是 gopfb 加载后的显示切换。docs/26 §6.10。
+
