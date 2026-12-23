@@ -221,3 +221,9 @@
 - 现状复核：局域网为 192.168.2.0/24（主机 Wi-Fi 192.168.2.6，网关/DHCP 192.168.2.1；E43A 8.1 走 USB Wi-Fi 192.168.2.8）。12-21 写入 J:/K: 的静态 192.168.1.2/网关 192.168.1.1 不在同一网段，作废。
 - J:（10.11）8A248925…(5,746 B) → BBC534F6…(5,384 B)；K:（10.10）CBFCF77F… → 6A3F9F11…；en0 服务 IPv4=DHCP、DNS={}，其余服务与 ServiceOrder 不变；plutil OK；SMB 读回一致。
 - 备份：两卷 `preferences.plist.bak_before_dhcp_20261224`（= 改前）；目标机仍未重启（BOOT 12-23 04:34）。docs/27 §5。
+
+## 2026-12-24 00:29 — 10.10 v4 日志复核：BCM5722D 已加载 + Link up；触摸板同 10.11 报错
+
+- `K:\privatear\log\system.log` 最后一次 BOOT_TIME 1797873376（Dec 21 09:16:16 PST = 12-22 01:16 CST，v4 后）：`BCM5722D (Build date/time: Oct 25 2018)` → `Model: BCM5784` → `Loaded successfully` → `Link up: 1000 MBps, full duplex`。更正 docs/18「10.10 没有 BCM5722D」为 v3 结论；v4 的 kext-dev-mode=1 后已加载。
+- 同次启动 VoodooPS2 2.3.7 仍报 Identify TouchPad failed / ALPS E6 E7 → Synaptics 5.10 starting；v8 RehabMan 1.8.25（MinKernel 14.0.0–15.99.99）同时覆盖 10.10。
+- 10.10 日志 VoodooHDA/IOAudioFamily/Disabler/AppleHDA 0 行；桌面 e43a_diag.txt 仍缺（LaunchAgent 存在）。docs/27 §6。
