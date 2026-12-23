@@ -134,3 +134,5 @@
 - 写 `fix_index.py`：把 system32 的 66 个 index 簇搬到连续 LCN 72182，改 MFT 记录 29 runlist 为单 run，更新 `$Bitmap`；harness 通过。QEMU 重跑：RLDR 显示 PAGE 列表（含 AHCINT/mbrgptnt）与 `ntload: kernel architecture AMD64`，随后出现 Windows XP x64 启动画面（1024×768，TCG 300s 仍在 splash，未到桌面）。
 - 同一索引补丁已 raw 写到目标 p4（N: LOCK+DISMOUNT；pre→post SHA256 记于 docs/26 §6）。首次因 NTFS 元数据改过 MFT 记录导致 pre hash 不符而安全中止，重建补丁后成功。
 - 仍未验证：OpenDuet 上的 RLDR stub；Q35/AHCI 下 AHCINT 是否接管；XP 桌面。docs/26 §6。
+
+- Q35+OVMF 复测：XP x64 蓝屏 STOP 0x000000A5（ACPI_BIOS_ERROR），未到 AHCINT；AHCINT 真 AHCI 仍待目标机实测。

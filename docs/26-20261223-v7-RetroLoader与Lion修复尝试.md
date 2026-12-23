@@ -151,4 +151,4 @@ multi(0)disk(0)rdisk(0)partition(4)\WINDOWS="Windows XP Professional x64 Edition
 
 ### 6.4 Q35 + AHCI 的 OVMF 复测（进行中）
 
-- 用 `-machine q35` + `-device ide-hd,bus=ide.0`（ICH9 AHCI，QEMU 的 device id 是 2922 而非目标 2929）启动同一测试盘，换全新区 OVMF vars（否则会落 UEFI Shell，因为旧 Boot0001 是 IDE 路径）。结果见后续记录。
+- 用 `-machine q35` + `-device ide-hd,bus=ide.0`（ICH9 AHCI，QEMU 的 device id 是 2922 而非目标 2929）启动同一测试盘，换全新 OVMF vars（否则会落 UEFI Shell，因为旧 Boot0001 是 IDE 路径）。结果：**蓝屏 STOP 0x000000A5（ACPI_BIOS_ERROR）**——"The BIOS in this system is not fully ACPI compliant..."。这是在磁盘驱动之前/早期的 ACPI 兼容问题，Q35+OVMF 的 ACPI 表与这份 XP x64 不兼容，**没走到 AHCINT**。所以 AHCINT 在真正 ICH9 AHCI 上的行为仍只能靠目标机/其他环境实测。IDE 机器的 QEMU 测试（§6.3）已经证明 RLDR stub、GPT、RLDR.INI、ntoskrnl 加载和 Windows 启动画面这段链路。
