@@ -319,3 +319,7 @@
 
 - configs/oc-config-v8-xp-acpi-off-candidate-20261224.plist 52,663 B md5 22cfb1c6a6aa6077f1ce30edb690cb86：仅关 ACPI Add[0/1/3]、Patch[3/4]、Quirks FadtEnableReset/ResetLogoStatus 共 7 项；Kernel/Emulate/Entries/Drivers 同 v8。未写 ESP。
 - Bootstrap.c 相对路径规则 + OpenCore.c StorageRoot=OpenCore.efi 父目录 → EFI\OC2 独立 config/ACPI/Drivers；ACPI Add/Patch 无 MinKernel 字段。docs/28 §3–§4。
+
+## 2026-12-24 04:32 — round 31：ACPIBacklight 3.0.5 脚本按 Darwin 版本分 S/L/E 与 /L/E；zip 3c034a79 已覆盖 J/K 桌面
+
+- 官方 Makefile 规则：<Darwin 15 → S/L/E，>=15 → /L/E。新 install_acpibacklight.sh 1,758 B md5 f869cd88…；zip 20,770 B md5 3c034a797ffd045e1def30019fb212b1；J/K 桌面回读一致。docs/27 §20。
