@@ -338,3 +338,7 @@
 ## 2026-12-24 04:59 — round 38：v8 逐条路径终检通过（15 条 Kernel->Add + 3 条 ACPI->Add 全部存在，missing=0）
 
 - 核对 BundlePath/PlistPath/ExecutablePath 存在；CFG md5 C80EC85B…；holder pid 3584 心跳 225s 0x80002100。docs/27 §23。
+
+## 2026-12-24 05:08 — round 39：ACPIBacklight 3.0.5 的 Dispatch(IORPC)×2 仅 vtable 引用（otool 直接调用 0 次）；3.0.5 维持 10.11/10.10 候选
+
+- nm -m 两个符号均 dynamic lookup；otool -tv 0 处引用；10.11/10.10 缓存无 IORPC 字符串。docs/27 §24。
