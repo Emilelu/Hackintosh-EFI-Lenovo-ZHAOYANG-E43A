@@ -288,3 +288,8 @@
 - RetroLoader v1.0 release RLDR-1.0.zip（1,599,779 B md5 64c40b8c…）的 BOOTX64.EFI 与 ESP 现有文件 sha256 完全一致（cb2995d3…）。README：UEFI Class 3 no-CSM 的 XP x64 tested with GOPFB（QEMU OVMF），pure GPT 需 MBRGPTNT v1.3。
 - OpenLegacyBoot（已在 Drivers）需 MBR 分区项+PBR 且会改 MBR active → GPT 下不直接用；uexXPfi 0.1 ISO 只有 bootia32.efi（ReactOS FreeLoader）+32-bit GenericFramebuffer；slobobi123 只 README 经验帖；hzyry2046 只有 x86 步骤。
 - 下一步：等用户重启验证三套 macOS 的 v8/v7；若 RetroLoader 真机 0xA5 → 用「ACPI 注入全关」的 XP 专用最小 OpenCore 配置/第二实例。
+
+## 2026-12-24 03:43 — Lion fsck 根因复现与卷锁持有：无锁时 Paragon 约 60s 把主卷头写回 0x80002000；lion_hold.ps1 持锁+卸载后主/备保持 0x80002100 ≥150s；ACPIBacklight 3.0.4 对 Lion 缓存 347 符号 0 缺失
+
+- 只读 raw 查 p3 主卷头又回 0x80002000；重跑 finalize 后 ~60s 被写回；sc stop 1052。新脚本 C:\Windows\Temp\lion_hold.ps1（4,770 B md5 0f7dc358…）LOCK+DISMOUNT+写位并保持句柄，pid 1016，后台 720×15s 心跳，日志 lion_hold.log；03:40:28 起到 03:42:58 心跳全 0x80002100。期间勿访问 L:。
+- 3.0.4 官方二进制对 Lion kernelcache 缺 0 符号，3.0.5 缺 6 个；10.10/10.11 均缺 2 个占位符。docs/27 §15。
