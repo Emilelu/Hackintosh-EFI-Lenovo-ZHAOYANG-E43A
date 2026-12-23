@@ -200,3 +200,7 @@
 - 更正：6.14 的 94 行 ntbtlog 是旧日志（v7 无 /BOOTLOG）。加 /BOOTLOG 重测：od15(默认e1000) 85 行 ndisuio；od16(-nic none,AUTO) 84 行；od17(-nic none,GOP) 85 行 gopfb True e1g False 仍停 ndisuio（OVMF 同配置 93 行）。
 - 真机 v7 config 的 ACPI Add 会让 XP 走 OpenCore 时 0xA5。docs/26 §6.15。
 
+## 2026-12-23 23:25 — 0xA5 A/B：单独 Add 或单独 Patch/Quirks 都不复现
+
+- A（Add 关、Patch/Quirk 开）od18：无 A5；B（Add 开、Patch/Quirk 关）od19：无 A5，ntbtlog 85 行 ndisuio gopfb1 e1g0；原样全开 od12 才 A5 → 可能需组合。docs/26 §6.16。
+

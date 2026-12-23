@@ -247,3 +247,10 @@ multi(0)disk(0)rdisk(0)partition(4)\WINDOWS="Windows XP Professional x64 Edition
 - 即 OpenDuet 下躲开 A5、去掉 e1G、上 gopfb 后仍停 ndisuio（85 行）；OVMF 同配置 93 行到 srv → OpenDuet/SeaBIOS 环境还有别的差异。
 - **真机影响**：v7 config 的 `ACPI->Add`（SSDT-EC-LAPTOP、SSDT-PNLF、SSDT-WIFI-DISABLE）会让 XP x64 经 OpenCore 启动时 STOP 0xA5。要在真机用 RetroLoader XP 前需处理（例如临时禁这 3 个 ACPI 注入；但 SSDT-WIFI-DISABLE 等原为 Lion 60 秒等待而设，需权衡）。
 
+### 6.16 2026-12-23 23:06–23:25 — 0xA5 的 A/B：单开 Add 或单开 Patch/Quirks 都不复现（需组合）
+
+- A（Add 关；Patch/Quirks 原样开，Patch enabled 2 条）od18（-nic none、/VIDEO=GOP）：无 A5，屏幕序列同 od17（到 a417d21f 黑）。
+- B（Add 开；Patch/Quirks 关）od19：无 A5；ntbtlog 新段（15:06:59）85 行到 ndisuio，gopfb True、e1g False（同 od17 全关）；屏幕 2560×1600 停在 RLDR 控制台样式 8105a09a。
+- 原样全开（od12）才有 0xA5 → 不是单独 Add，也不是单独 Patch/Quirks，可能是组合（如 `ACPI->Quirks::FadtEnableReset` 等 + SSDT）。需再细分才有定论。
+- od19 serial：RSDT @0x3fa67000（Add 生效后）；od17 全关 @0x3fa6a000。都正常 `entering long mode and jumping to kernel`。
+
