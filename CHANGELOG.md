@@ -342,3 +342,7 @@
 ## 2026-12-24 05:08 — round 39：ACPIBacklight 3.0.5 的 Dispatch(IORPC)×2 仅 vtable 引用（otool 直接调用 0 次）；3.0.5 维持 10.11/10.10 候选
 
 - nm -m 两个符号均 dynamic lookup；otool -tv 0 处引用；10.11/10.10 缓存无 IORPC 字符串。docs/27 §24。
+
+## 2026-12-24 05:13 — round 40：Ralink 安装包 EICapitan/Yosemite 驱动核对通过（含 148f:760b/7601，仅缺占位符；EICapitan 有签名、Yosemite 无签名靠 kext-dev-mode=1）
+
+- EICapitan x86_64 exe 1,286,496 B md5 b0df608a…、Info 5af9169e…，509 undef 仅缺 4 占位；Yosemite fat exe 2,696,428 B md5 4c761c36…、Info 90af52ff…，508 undef 仅缺 8 占位。postinstall 按 uname -r 前两位选驱动拷到 S/L/E。docs/27 §25。
