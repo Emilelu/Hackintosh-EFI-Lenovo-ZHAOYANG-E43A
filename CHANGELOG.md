@@ -255,3 +255,9 @@
 ## 2026-12-24 01:46 — Ralink pkg 安装器注意：两个 choice 均 start_selected=false，需手勾“Wireless-Ralink-Panel-Utility”
 
 - `Distribution`：`customize="always"`，choice36（安装）与 choice41（Uninstall）均 `start_selected="false"`；`auth="root"`、`onConclusion="RequireRestart"`。docs/27 §8.4。
+
+## 2026-12-24 02:30 — 背光候选：官方 ACPIBacklight 3.0.5 源码本机编译成功 + 官方 graphics_PNLF-ACPI100 补丁编译为独立 SSDT，已放 J:/K: 桌面，未装未写 ESP
+
+- 预编译 3.0.5+ 找不到（Bitbucket 410、Wayback 只有 3.0.4）；clone RehabMan/OS-X-ACPI-Backlight master（219bae6），Xcode 26.5 `SDKROOT=macosx` 覆盖构建 BUILD SUCCEEDED：bin md5 83bc2d37…（80,992 B）、Info.plist aeb71879…（3.0.5）。仅 2 个 Dispatch 符号动态查找。docs/27 §10。
+- iasl（MaciASL 1.6.5 dmg 内 iasl-stable）反编译 DSDT：_SB.PCI0.GFX0._DOS；GFX0.DD02._BCL/_BCM/_BQC → IBCL(13 项 5–100)/IBCM→LPCB.EC0.BLVL/EBRL。官方 graphics_PNLF-ACPI100.txt 生成独立 SSDT-PNLF-ACPIBacklight.aml（416 B md5 6ca224fc…，XOPT=0，停用原 SSDT-PNLF 才能用）。
+- 10.11 风险：issue #12 RehabMan 称 10.11 ACPI 写寄存器无效、改走 IntelBacklightHandler（仅 Intel ID，NVIDIA 无 handler）；issue #19 用户称 El Capitan 最新版可用。GenericBrightness 依赖 IOBacklightDisplay 认领，而 10.11 未认领，不采用。两卷桌面已放 E43A_ACPIBacklight_candidate.zip（md5 b8a94689…）并解压回读一致。
