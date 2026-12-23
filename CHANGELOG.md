@@ -358,3 +358,7 @@
 ## 2026-12-24 05:50 — round 43：新线索 NTDEV Windows XP UEFI Patch X64 实为 i386 PE32（machine 0x14c / PE32 0x10b），不适用于 x86_64 OpenDuet
 
 - 下载 archive.org windows-xp-efi-patch-x64 ISO 1,021,952 B md5 d54c29e9…；内含 bootx64.efi 323,072 B fc1a1f54…、winload.efi 308,736 B 47d9a933…、boot.ini（/USENEWLOADER）。objdump -f => coff-i386。排除。docs/28 §5。
+
+## 2026-12-24 05:55 — round 44：新路线 CSMWrap（USOS：OVMF 无 CSM 把 XP x64 到 GUI Setup）；需 MBR 启动代码 + legacy VBIOS，我们 GPT 保护 MBR 不适用；ReBIOS 需 VT-x/EPT 老机不行
+
+- 来源 universal-service-os docs/research/csmwrap.md + docs/nt52-2003-xp64-2026-09-27.md；CSMWrap 3.1.2（LGPL-2.1）已 deprecated→ReBIOS。docs/28 §6。仅作后备研究，未部署。
