@@ -261,3 +261,8 @@
 - 预编译 3.0.5+ 找不到（Bitbucket 410、Wayback 只有 3.0.4）；clone RehabMan/OS-X-ACPI-Backlight master（219bae6），Xcode 26.5 `SDKROOT=macosx` 覆盖构建 BUILD SUCCEEDED：bin md5 83bc2d37…（80,992 B）、Info.plist aeb71879…（3.0.5）。仅 2 个 Dispatch 符号动态查找。docs/27 §10。
 - iasl（MaciASL 1.6.5 dmg 内 iasl-stable）反编译 DSDT：_SB.PCI0.GFX0._DOS；GFX0.DD02._BCL/_BCM/_BQC → IBCL(13 项 5–100)/IBCM→LPCB.EC0.BLVL/EBRL。官方 graphics_PNLF-ACPI100.txt 生成独立 SSDT-PNLF-ACPIBacklight.aml（416 B md5 6ca224fc…，XOPT=0，停用原 SSDT-PNLF 才能用）。
 - 10.11 风险：issue #12 RehabMan 称 10.11 ACPI 写寄存器无效、改走 IntelBacklightHandler（仅 Intel ID，NVIDIA 无 handler）；issue #19 用户称 El Capitan 最新版可用。GenericBrightness 依赖 IOBacklightDisplay 认领，而 10.11 未认领，不采用。两卷桌面已放 E43A_ACPIBacklight_candidate.zip（md5 b8a94689…）并解压回读一致。
+
+## 2026-12-24 02:34 — v9 背光候选配置（仅本地仓库）：ACPI->Add 停用 SSDT-PNLF、启用 SSDT-PNLF-ACPIBacklight；ocvalidate 通过；ESP 未动
+
+- `configs/oc-config-postinstall-v9-backlight-candidate-20261224.plist` 52,888 B md5 e8766ba2…；仅 ACPI->Add 变更（SSDT-PNLF.aml False + 新增 SSDT-PNLF-ACPIBacklight.aml True），Kernel->Add 15 条/Quirks 不变；ocvalidate No issues found。docs/27 §11。
+- aml 尚未写入 ESP，S: 仍为 v8 C80EC85B…；启用需三步齐做（拷 aml、写 config、macOS 内装 ACPIBacklight.kext 重建缓存）。目标机 BOOT 仍 12-23 04:34，未重启。
