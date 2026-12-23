@@ -251,3 +251,7 @@
 - 10.11 AppleBacklight/AppleBacklightExpert 已加载、SSDT-PNLF 已启用；`AppleBacklightDisplay::probe` @0x175e 先查 gIOFBHaveBacklight（0x1772），0x17ee testb 0x8/je 0x1818 检查 builtin 位；diag IODisplayConnectFlags=<84410000> 缺 0x800。
 - 网上方案：Dortania 用 PNLF(APP0002)+WhateverGreen（Intel iGPU，不适用本机 NVIDIA Tesla）；RehabMan ACPIBacklight（com.darwin.driver.ACPIBacklight，IONameMatch=backlight/IOACPIPlatformDevice），仓库 2015-10-18 bump 3.0.5、2015-10-31 install to /L/E on 10.11+；Wayback 只找到 2015-1001 zip（3.0.4，2015-10-02，DTSDK 10.8，md5 f30b08b6…/7ca32a78…），无 3.0.5+ 二进制，未安装。
 - 自研候选仅记录：9B `f645c9087424498b07`→`f645c9089090498b07` 在 10.11 bin @0x17ee/kernelcache 0xee57ee、10.10 bin @0x1c6e/kernelcache 0xe12c6e 各 1 次；因 gIOFBHaveBacklight 前置条件且非网上验证方案，不写入 config。docs/27 §9。
+
+## 2026-12-24 01:46 — Ralink pkg 安装器注意：两个 choice 均 start_selected=false，需手勾“Wireless-Ralink-Panel-Utility”
+
+- `Distribution`：`customize="always"`，choice36（安装）与 choice41（Uninstall）均 `start_selected="false"`；`auth="root"`、`onConclusion="RequireRestart"`。docs/27 §8.4。
