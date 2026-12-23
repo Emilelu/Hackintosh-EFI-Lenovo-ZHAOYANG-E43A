@@ -266,3 +266,7 @@
 
 - `configs/oc-config-postinstall-v9-backlight-candidate-20261224.plist` 52,888 B md5 e8766ba2…；仅 ACPI->Add 变更（SSDT-PNLF.aml False + 新增 SSDT-PNLF-ACPIBacklight.aml True），Kernel->Add 15 条/Quirks 不变；ocvalidate No issues found。docs/27 §11。
 - aml 尚未写入 ESP，S: 仍为 v8 C80EC85B…；启用需三步齐做（拷 aml、写 config、macOS 内装 ACPIBacklight.kext 重建缓存）。目标机 BOOT 仍 12-23 04:34，未重启。
+
+## 2026-12-24 02:37 — 诊断脚本升级为 v8 复检版并部署到 J:/K:（旧版留 bak，未运行）
+
+- `Users\emilelu\e43a_diag.sh` 557 B（b14fd1e1…）→ 1,164 B（4d9ef545…，ASCII/LF，sh -n 通过，两卷回读一致）；备份 `e43a_diag.sh.bak_before_v8_20261224`。新增 kextstat 过滤（voodoo/IOAudio/vecLib/Libm/RT2870/ACPIBacklight 等）、csrutil、nvram boot-args、ioreg brightness/RawBrightness/AppleBacklightDisplay。docs/27 §12。
