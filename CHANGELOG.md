@@ -154,3 +154,8 @@
 - GOP+BOOTLOG：ntbtlog 有 gopfb.sys（第 66 行）；禁用 gopfb → 同停 ndisuio.sys；禁用 AHCINT → 同停；原始 hive+index 搬运 → 同停。
 - NTLDR/SeaBIOS 基线（原 xp64.img + /BOOTLOG）：30 秒到登录界面，ntbtlog 91 行，ndisuio 之后还有 mrxdav/HTTP/secdrv/srv 等服务启动阶段。
 - QMP 寄存器：HLT=1、IF=1、RIP 在 hal 空闲路径 → 内核空转而非崩溃。docs/26 §6.6。
+
+## 2026-12-23 19:43 — Class 3 纯 GOP 路径越过 ndisuio：ntbtlog 与 NTLDR 基线对齐
+
+- `-vga none -device bochs-display`（GOP 帧缓冲，无传统 VGA）重跑 `retro-gopblog.img`：ntbtlog 第二次启动 93 行，ndisuio.sys 之后继续到 mrxdav/HTTP/secdrv/srv/ipnat，与 NTLDR 基线末尾一致；480 s 仍停 1280×800 XP splash。
+- 该配置缺 vgapnp.sys、e1G5132e.sys（无 VGA，PCI 槽位变化后网卡驱动未加载）。对比 `-vga std`+GOP 的 86 行停在 ndisuio。故 VGA/网卡驱动存在是变量；下一步 `-vga std -nic none` 对照。docs/26 §6.7。

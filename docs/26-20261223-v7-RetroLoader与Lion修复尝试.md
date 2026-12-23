@@ -174,3 +174,12 @@ multi(0)disk(0)rdisk(0)partition(4)\WINDOWS="Windows XP Professional x64 Edition
 - **NTLDR 正常启动基线**（原 `xp64.img` 克隆 + boot.ini `/BOOTLOG`，SeaBIOS，同 QEMU/TCG 参数）：**30 秒到 Windows 登录界面（Administrator 密码框）**，ntbtlog 91 行；`ndisuio.sys` 之后继续加载：`Did not load rdbss.sys`、`Did not load mrxsmb.sys`、`Loaded mrxdav.sys`、`CdaC15BA.sys`、`CdaD10BA.sys`、`HTTP.sys`、`secdrv.sys`、`srv.sys`、`Did not load ipnat.sys`。RLDR 启动的 ntbtlog 恰恰在 ndisuio.sys 之后就没有这些“SCM 启动服务”阶段的记录了。
 - QEMU 寄存器采样（启动 100–240 s，QMP `info registers`）：RIP 在 `hal.dll` 的 `retq`/空闲路径与另一段 `cpuid` 例程间变化，**HLT=1（CPU halted）、IF=1，RAX/RCX/RDX 随时间变化**，RSP/返回地址在 ntoskrnl 的 KiIdleLoop 一带 → 不是死循环或蓝屏，是内核初始化后半段“空转等不到事件”的状态。
 - 结论：RLDR + XP x64（NTFS + GPT + OVMF）能载入 ntoskrnl、加载 21 个 boot drivers 并写出 ntbtlog，但在进入 Session Manager/服务启动阶段前后停住；**与 gopfb、AHCINT、mbrgptnt 以及我们修改的 hive 无关**。上游 README 里 XP x64 只标了“FAT32 tested”，NTFS 可能正是未覆盖的路径（待查）。真机（OpenDuet）是否同样停住仍需重启验证。
+
+### 6.7 2026-12-23 19:34–19:43 — 纯 GOP（Class 3：`-vga none -device bochs-display`）越过 ndisuio，直到 srv.sys
+
+- 为贴近上游 README 里“XP x64 到桌面”的已测配置，改用 Class 3：`-vga none -device bochs-display`（不再有传统 VGA；其余参数与 6.6 的 GOP 测相同，盘仍是 `retro-gopblog.img`，ESP 带 `/VIDEO=GOP /BOOTLOG`，p4=`xpvol-test.img`）。
+- 同一份 `\WINDOWS\ntbtlog.txt` 第二次启动（11:35:18，追加 93 行）显示：从 KDCOM 起含 AHCINT、mbrgptnt、gopfb、SCSIPORT 等；**第 83 行 ndisuio.sys 之后继续** `Did not load rdbss.sys`、`Did not load mrxsmb.sys`、`mrxdav.sys`、`CdaC15BA.sys`、`CdaD10BA.sys`、`HTTP.sys`、`secdrv.sys`、`srv.sys`、`Did not load ipnat.sys`——与 NTLDR 基线 91 行的末尾完全对齐（差集：多了 ahcint/gopfb/mbrgptnt/scsiport，少了 e1G5132e.sys、vgapnp.sys）。
+- 但 480 s 截图仍停在 1280×800 XP splash（hash 00fbce5617），未到登录画面。
+- 与 6.6 的 `-vga std` + `/VIDEO=GOP` 跑（ntbtlog 86 行，停在 ndisuio）对比，唯一改变是显示设备：去掉传统 VGA 后 PCI 上 bochs-display 占 device 2、e1000 网卡挪到 device 2 位置；该跑里 **e1G5132e.sys 与 vgapnp.sys 都没有加载**。即“VGA 硬件存在与否（以及随之缺的 vgapnp/e1G 驱动）”会影响 RLDR 引导能走到哪。
+- 下一步对照：`-vga std -nic none` 去掉网卡（看是否 NIC 驱动是 ndisuio 之后停住的变量）；结果随后补。
+
