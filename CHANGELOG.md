@@ -148,3 +148,9 @@
 - `ntbtlog.txt` 已从 QEMU 的 XP 卷读出（85 行）：ntoskrnl/hal/ACPI/pci/atapi/AHCINT/disk/mbrgptnt/Ntfs 等加载，末行 ndisuio.sys。证明 RLDR 交接后 XP x64 内核确实运行且能经 mbrgptnt 读写 GPT 卷。
 - `/VIDEO=GOP`：VBE shim 1280x800x32 LFB 0x80000000 pitch 5120；XP splash 变 1280×800（hash 00fbce5617），480s 仍停 splash。gopfb hive 注册与上游 gopfb.reg 一致。
 - /SOS 无输出。docs/26 §6.5。
+
+## 2026-12-23 19:22 — 对照实验：RLDR 引导 XP x64/NTFS 停在 ndisuio.sys 与新增驱动/hive 无关
+
+- GOP+BOOTLOG：ntbtlog 有 gopfb.sys（第 66 行）；禁用 gopfb → 同停 ndisuio.sys；禁用 AHCINT → 同停；原始 hive+index 搬运 → 同停。
+- NTLDR/SeaBIOS 基线（原 xp64.img + /BOOTLOG）：30 秒到登录界面，ntbtlog 91 行，ndisuio 之后还有 mrxdav/HTTP/secdrv/srv 等服务启动阶段。
+- QMP 寄存器：HLT=1、IF=1、RIP 在 hal 空闲路径 → 内核空转而非崩溃。docs/26 §6.6。

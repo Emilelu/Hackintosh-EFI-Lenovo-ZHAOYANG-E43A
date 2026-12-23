@@ -161,5 +161,16 @@ multi(0)disk(0)rdisk(0)partition(4)\WINDOWS="Windows XP Professional x64 Edition
 - `/SOS` 加到 RLDR.INI 的选项里：屏幕仍是 XP splash，没有出现驱动名单（不再用）。
 - `/BOOTLOG` 有效：用 `retro-bootlog.img`（`retro-test.img` 的克隆，ESP 换成 `esp_bootlog.img`，p4 重新 dd 回 `xpvol-test.img`）启动后，p4 上写出 `\WINDOWS\ntbtlog.txt`（8,752 B，UTF-16LE，85 行，时间戳 10:07:13Z = 18:07 CST）。日志从 ntoskrnl/hal/KDCOM、ACPI/pci 开始，经过 atapi、**AHCINT**、disk、**mbrgptnt**、Ntfs、NDIS 等，最后一行是 `Loaded driver \SystemRoot\system32\DRIVERS\ndisuio.sys`；中间有若干 `Did not load driver`（NDProxy/Sfloppy 等）。说明 XP x64 内核确实在 RLDR 交接后运行起来了：ACPI、PCI、ATAPI、AHCINT、mbrgptnt、NTFS 全部加载，ntbtlog.txt 本身已写到 NTFS 卷（GPT 卷经 mbrgptnt 可读写）。没有蓝屏，屏幕仍停在 splash（尚未证明 ndisuio.sys 就是挂起点，ntbtlog 可能缓冲）。
 - `/VIDEO=GOP`（强制 Class 3 路径）：串口 `UEFI: VBE 0x00000200, mode 0x00000141: 1280x800x32, LFB 0x80000000, pitch 5120`、`display: GOP frame buffer + VBE shim (Class 3)`；从 t=120s 起屏幕是 **1280×800** 的 XP x64 启动画面（hash 00fbce5617；此前 AUTO/ROM 路径是 1024×768 的 4e36d9f887）。到 480s 仍停 splash，没到桌面。
-- 核对了 XP hive 里 gopfb 注册与 upstream `gopfb.reg` 一致（Type 1、Start 1、ErrorControl 0、Group Video；Device0 InstalledDisplayDrivers=framebuf.dll、1280x800x32@60、Device Description=RLDR GOP Frame Buffer）。但 BOOTLOG 那次（ROM 路径）的 ntbtlog 里没有 gopfb 的记录（只有 vgapnp.sys 等）——GOP 路径下 gopfb 是否真正加载尚未证实。
+- 核对了 XP hive 里 gopfb 注册与 upstream `gopfb.reg` 一致（Type 1、Start 1、ErrorControl 0、Group Video；Device0 InstalledDisplayDrivers=framebuf.dll、1280x800x32@60、Device Description=RLDR GOP Frame Buffer）。GOP+BOOTLOG 的 ntbtlog 里第 66 行有 gopfb.sys（见 §6.6），GOP 路径下 gopfb 确实加载了。
 - 目前 QEMU 复现的上限：RLDR 加载 ntoskrnl 与 21 个 boot drivers → XP 内核运行、加载驱动、写 ntbtlog → 停在 splash。ROM 与 GOP 两条显示路径都到 splash 后停住（TCG、QEMU ACPI 或某驱动/显示切换都有可能），只能等真机重启验证。
+
+
+### 6.6 2026-12-23 18:25–19:22 — 对照实验：RLDR 引导 XP x64/NTFS 停在 ndisuio.sys，与新增驱动/hive 无关
+
+- `/VIDEO=GOP /BOOTLOG`（`retro-gopblog.img`）：ntbtlog 86 行，**第 66 行有 `Loaded driver \SystemRoot\System32\drivers\gopfb.sys`** → GOP 路径下 gopfb 确实被加载；仍停在 ndisuio.sys。
+- 禁用 gopfb（Start=4，`retro-nogopfb.img`）：ntbtlog 85 行，同样停在 ndisuio.sys → 不是 gopfb。
+- 禁用 AHCINT（Start=4，`retro-ahcintoff.img`）：ntbtlog 83 行（少了 AHCINT 及其 2 行），同样停在 ndisuio.sys → 不是 AHCINT。
+- **原始 hive 对照**（`xpvol-pristine.img` = 原 `xp64.vol.img` 的 hive，仅对 system32 做同样的 index 搬运，无 gopfb/AHCINT/mbrgptnt）：ntbtlog 82 行，同样停在 ndisuio.sys → 不是我们的 hive 修改/后加驱动。
+- **NTLDR 正常启动基线**（原 `xp64.img` 克隆 + boot.ini `/BOOTLOG`，SeaBIOS，同 QEMU/TCG 参数）：**30 秒到 Windows 登录界面（Administrator 密码框）**，ntbtlog 91 行；`ndisuio.sys` 之后继续加载：`Did not load rdbss.sys`、`Did not load mrxsmb.sys`、`Loaded mrxdav.sys`、`CdaC15BA.sys`、`CdaD10BA.sys`、`HTTP.sys`、`secdrv.sys`、`srv.sys`、`Did not load ipnat.sys`。RLDR 启动的 ntbtlog 恰恰在 ndisuio.sys 之后就没有这些“SCM 启动服务”阶段的记录了。
+- QEMU 寄存器采样（启动 100–240 s，QMP `info registers`）：RIP 在 `hal.dll` 的 `retq`/空闲路径与另一段 `cpuid` 例程间变化，**HLT=1（CPU halted）、IF=1，RAX/RCX/RDX 随时间变化**，RSP/返回地址在 ntoskrnl 的 KiIdleLoop 一带 → 不是死循环或蓝屏，是内核初始化后半段“空转等不到事件”的状态。
+- 结论：RLDR + XP x64（NTFS + GPT + OVMF）能载入 ntoskrnl、加载 21 个 boot drivers 并写出 ntbtlog，但在进入 Session Manager/服务启动阶段前后停住；**与 gopfb、AHCINT、mbrgptnt 以及我们修改的 hive 无关**。上游 README 里 XP x64 只标了“FAT32 tested”，NTFS 可能正是未覆盖的路径（待查）。真机（OpenDuet）是否同样停住仍需重启验证。
