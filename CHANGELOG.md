@@ -362,3 +362,5 @@
 ## 2026-12-24 05:55 — round 44：新路线 CSMWrap（USOS：OVMF 无 CSM 把 XP x64 到 GUI Setup）；需 MBR 启动代码 + legacy VBIOS，我们 GPT 保护 MBR 不适用；ReBIOS 需 VT-x/EPT 老机不行
 
 - 来源 universal-service-os docs/research/csmwrap.md + docs/nt52-2003-xp64-2026-09-27.md；CSMWrap 3.1.2（LGPL-2.1）已 deprecated→ReBIOS。docs/28 §6。仅作后备研究，未部署。
+
+## 2026-12-24 05:56 — round 45：CSMWrap 3.1.2 资产哈希本地核验一致（csmwrapx64.efi 479232 B sha256 96fdb387…a02745，PE32+ x86-64）；README：仅 1 逻辑 CPU 不支持、建议 MBR；GPT 保护性 MBR 仍不可用 → 只作后备。
