@@ -306,3 +306,7 @@
 ## 2026-12-24 04:05 — Lion 背光官方 ACPIBacklight 3.0.4 候选包已放 J:/K: 桌面
 
 - E43A_ACPIBacklight_Lion_304.zip 17,596 B md5 2cf2125b…；官方 3.0.4（binary 7ca32a78…, Info f30b08b6…）+ SSDT 6ca224fc… + install_acpibacklight_lion.sh 40194e4d…（S/L/E，kextcache -update-volume / 回退）。需 v9 候选 config（e8766ba2…）；未安装，ESP 仍 v8。docs/27 §17。
+
+## 2026-12-24 04:13 — round 27：Lion 历史 kernel.log 证实用原生 ApplePS2（ApplePS2Trackpad Synaptics v5.10 已识别），v8 不向 Lion 注入 VoodooPS2 与现状一致
+
+- 12-18～12-21 Lion 日志 23 处 ps2 全是 ApplePS2Controller/ApplePS2Trackpad/ApplePS2Mouse 原生消息；无 VoodooPS2 格式（"VoodooPS2Trackpad starting: ... reports version"）与 org.rehabman。VoodooPS2 1.8.25 对 Lion 缓存仅缺 Controller 提供的 PS2RequestC2Ev，可放宽但当前不做。docs/27 §18。
