@@ -204,3 +204,9 @@ multi(0)disk(0)rdisk(0)partition(4)\WINDOWS="Windows XP Professional x64 Edition
 - 截图 t=120 起为 00fbce5617 大 splash（1280×800）到 480 s → 与 noNIC（有 gopfb）的 4bac9aac23 小徽标（640×480）不同。**640×480 小徽标是 gopfb 加载后才出现的显示切换**；没有 gopfb 就回到大 splash。
 - 目前唯一出现小徽标的配置 = noNIC + gopfb（6.8）。继续 1200 s 长测看它是否只是慢/能否到登录屏。
 
+### 6.11 2026-12-23 20:17–20:38 — noNIC+gopfb 1200 s 长测：仍停 640×480 小徽标
+
+- 同 6.8 配置（`-vga std -nic none` + `retro-gopblog.img`，有 gopfb）跑 1200 s：13 张截图从 t=120 到 1200 s 全部 4bac9aac23（640×480 小徽标）→ 不是“慢”，是又停住。
+- 至此 QEMU 能到的最远处就是「过 srv.sys/ipnat 后的小徽标画面」，未到登录屏（NTLDR 基线 30 s 到 1024×768 登录屏）。
+- 已排除的变量链：ndisuio 卡点=e1G5132e（E1000 驱动）；过它后，小徽标画面只在 noNIC+gopfb 出现（其它组合停 1280×800 大 splash）。下一层卡点未定位。
+

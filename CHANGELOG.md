@@ -175,3 +175,7 @@
 - retro-nonnicngf.img（xpvol-nogopfb 的 p4，-vga std -nic none）：ntbtlog 93 行无 gopfb 无 e1G，过 ndisuio 到 srv/ipnat；截图 00fbce5617 大 splash 到 480 s。
 - 说明 4bac9aac23 的 640×480 小徽标（noNIC 6.8）是 gopfb 加载后的显示切换。docs/26 §6.10。
 
+## 2026-12-23 20:38 — noNIC+gopfb 1200 s 长测仍停 640×480 小徽标
+
+- 13 张截图 t=120–1200 s 均 4bac9aac23 → 不是慢，是停住。QEMU 最远到“过 srv/ipnat 的小徽标”，未到登录屏。docs/26 §6.11。
+
