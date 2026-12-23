@@ -190,3 +190,10 @@ multi(0)disk(0)rdisk(0)partition(4)\WINDOWS="Windows XP Professional x64 Edition
 - 6.7（Class 3，无 VGA）和本次（无 NIC）两个能过 ndisuio 的跑法共同点是：**都没有加载 e1G5132e.sys**（Class 3 里 e1000 在 device 2，驱动未载；noNIC 里网卡不存在）。`-vga std` 有网卡时 e1G5132e 加载，停在 ndisuio → 卡点是 QEMU 的 e1000 驱动 `e1G5132e.sys`（服务名 E1000，Start=3，Group=NDIS）。
 - 精确验证（进行中）：把 hive 的 `ControlSet001\Services\E1000` Start 改 4（目标机 `reg load` 改副本，`xp_hive_e1000off_out.hive`），网卡仍在，跑 `-vga std`。
 
+### 6.9 2026-12-23 19:58–20:07 — 精确对照：网卡在、仅 E1000 服务 Start=4 也越过 ndisuio（卡点=e1G5132e 驱动）
+
+- 用目标机 `reg load` 改 hive 副本 `ControlSet001\Services\E1000` 的 Start 3→4（回读 Start=4；`xp_hive_e1000off_out.hive` md5 005ebb49…），`ntfscp` 进 `xpvol-e1000off.img`，再 dd 到 `retro-e1000off.img` 的 p4 槽（其余同 `retro-gopblog.img`：/VIDEO=GOP /BOOTLOG，`-vga std` 且网卡仍在）。
+- 结果：ntbtlog 94 行（12:00:32 起），**e1G5132e 未加载**，vgapnp/gopfb 有；过 ndisuio 到 mrxdav/…/srv、Did not load ipnat → 确认 ndisuio 前的卡点就是 e1G5132e 驱动本身（不是“网卡存在”）。
+- 截图：t=120 起 00fbce5617（1280×800 大 splash）到 480 s 不变，与 noNIC 的 4bac9aac23（640×480 小徽标）不同。即过了 ndisuio 后还有一层分叉：无网卡配置才显示小徽标画面，有网卡（哪怕服务禁用）仍停大 splash。疑与网卡硬件的 PnP 枚举/未知设备有关，待查。
+- 目标机真机硬件（WMI）：NIC = Broadcom NetLink 1698 (14E4:1698) + Broadcom 802.11g 4315 (14E4:4315)，GPU = NVIDIA NVS 3100M (10DE:0A6C)，AHCI 2929（8086:2929）。**没有 Intel e1000** → QEMU 的 e1G 卡点真机不会遇到；但真机有 Broadcom 网卡（XP 若无驱动就是“无驱动网卡设备”），仍需用户重启看。
+

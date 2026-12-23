@@ -165,3 +165,8 @@
 - `-vga std -nic none`：ntbtlog 94 行（vgapnp+gopfb 有，e1G5132e 无），过 ndisuio 到 srv/ipnat；截图 t=120 起为 640×480 XP 启动徽标（hash 4bac9aac23）到 480 s 不变。
 - 与 Class 3 跑的共同点：均未加载 e1G5132e.sys。有网卡的 std-VGA 跑则加载并在 ndisuio 停住 → 卡点=e1000 网卡驱动（服务 E1000 Start=3）。正在做“网卡在、E1000 Start=4”的精确对照。docs/26 §6.8。
 
+## 2026-12-23 20:07 — E1000 服务 Start=4 对照：确认 e1G5132e 驱动是 ndisuio 卡点
+
+- 目标机 reg load 改 hive 副本 E1000 Start 3→4（回读 4），生成 retro-e1000off.img：ntbtlog 94 行无 e1G5132e，过 ndisuio 到 srv/ipnat；屏幕 00fbce5617 大 splash 到 480 s（noNIC 才是 4bac9aac23 小徽标）。
+- 真机硬件：Broadcom NetLink 1698 + Broadcom 4315 无线、NVIDIA NVS 3100M、AHCI 2929 → 无 Intel e1000，e1G 卡点不会在真机出现。docs/26 §6.9。
+
