@@ -189,3 +189,8 @@
 - S: ESP（33MB zip）→ 200MB OpenDuet 盘（boot0+boot1f32）→ QEMU SeaBIOS 显示完整 OpenCanopy 菜单；send-key Right×2+Enter 选 RetroLoader XP → 退回；日志 OCB: LoadImage failed - Not Found。
 - 3 种 Path 尝试均 NotFound；OpenShell map 黑屏。下一步按真机 GPT GUID 造盘。docs/26 §6.13。
 
+## 2026-12-23 22:41 — OpenDuet 复现打通：Pci(0x1,0x1) DevicePath + 单盘 GPT → RLDR 进内核 → STOP 0xA5
+
+- Path 前缀改 QEMU PIIX3 的 Pci(0x1,0x1) 后 OpenCore 能加载 RLDR；但 2 盘时 RLDR 只枚举 1 分区 halting。造单盘 GPT 布局 gptod.img（p1=200MB 0x28/0x64000/GUID 187E69F1；p4 移到 450600）→ od12：RLDR 21/21 驱动→内核；ntbtlog 94 行到 srv/ipnat（gopfb 1、e1g 0）。
+- 之后 640×480 STOP 0x000000A5 ACPI_BIOS_ERROR（SeaBIOS/OpenDuet ACPI 表）。docs/26 §6.14。
+

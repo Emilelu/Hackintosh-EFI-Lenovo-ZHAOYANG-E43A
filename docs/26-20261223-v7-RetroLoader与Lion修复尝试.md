@@ -226,3 +226,12 @@ multi(0)disk(0)rdisk(0)partition(4)\WINDOWS="Windows XP Professional x64 Edition
 - 试过 3 种 Path 都 NotFound：原真机 GPT 设备路径（HD(1,GPT,187E69F1…,0x28,0x64000)）；短路径 `\EFI\RetroLoader\BOOTX64.EFI`；MBR 全路径 `…/HD(1,MBR,0x00000000,0x3F,0x63F9C)/\EFI\RetroLoader\BOOTX64.EFI`。
 - 试把 OpenShell.efi 拷成 \boot 进 UEFI Shell 查 map：屏幕切成 720×400 文本模式但全黑（无输出），没拿到设备路径。下一步：按真机磁盘的 GPT 分区布局/同一 GUID 造盘，或从 OpenCore 源码确认 OpenDuet 下的 device path 文本。
 
+### 6.14 2026-12-23 22:21–22:41 — OpenDuet 复现打通：DevicePath 前缀 Pci(0x1,0x1) + 单盘 GPT → RLDR 进内核，STOP 0xA5
+
+- 6.13 的 LoadImage 失败根因：Path 前缀沿用真机 ICH9 的 `Pci(0x1F,0x2)`；QEMU i440FX PIIX3 的 IDE 在 **`Pci(0x1,0x1)`**。改成 `PciRoot(0x0)/Pci(0x1,0x1)/Ata(Primary,Master,0x0)/HD(1,MBR,…)/\EFI\RetroLoader\BOOTX64.EFI`（od10）→ OpenCore 成功加载 RLDR 控制台；但 RLDR serial：`UEFI mode: 2 disk(s)... partitions: 1 ... part0 fs=FAT start=0x3f ... (reached end of current stage) halting.` → 第二块 GPT 盘的分区没被 OpenDuet 的 BlockIo 枚举到。
+- **单盘 GPT 重布局** `gptod.img`（4,516,085,760 B）：在 retro-gopblog GPT 上改 p1 为真机同型 [0x28,0x64000]（200MB，GUID 187E69F1-A32A-4A4A-AFAA-4618522F8CE0，attr 0x4）并写入 S: 的 FAT32 内容（含 boot1f32 PBR）；p2 409640–430119、p3 430120–450599；**p4 移到 450600–8820401** 搬 Xp 卷；主/备 GPT 头 CRC 重算；MBR 写 boot0(446B)、保护项改 total-1。
+- 单盘 od12：OpenCore 菜单只剩 3 项 **Windows / RetroLoader XP / Reset NVRAM** → QMP send-key Right×1+Enter → RLDR 显示控制台（serial: `ntload: loaded 21/21 boot drivers`…`entering long mode and jumping to kernel`）。
+- 显示走的是 `UEFI: built-in Bochs VGA BIOS ... display: virtual VGA ... (stock vga.sys)`（-vga std 的 option ROM 路径，非 GOP）。
+- XP 卷 ntbtlog 最新段 94 行：gopfb True、e1g False，列出到 srv.sys / Did not load ipnat.sys——和之前 noNIC 最优同型（越过 ndisuio 到 srv）。
+- 随后 640×480 蓝屏 **STOP 0x000000A5 (ACPI_BIOS_ERROR)**： “The BIOS in this system is not fully ACPI compliant…” → QEMU SeaBIOS/OpenDuet 的 ACPI 表问题（类似早前 Q35 OVMF 的 A5 结果），不是 RLDR/我们的 hive。真机 OpenDuet 走真 BIOS 的 ACPI 表，待真机验证。
+
