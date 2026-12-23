@@ -293,3 +293,7 @@
 
 - 只读 raw 查 p3 主卷头又回 0x80002000；重跑 finalize 后 ~60s 被写回；sc stop 1052。新脚本 C:\Windows\Temp\lion_hold.ps1（4,770 B md5 0f7dc358…）LOCK+DISMOUNT+写位并保持句柄，pid 1016，后台 720×15s 心跳，日志 lion_hold.log；03:40:28 起到 03:42:58 心跳全 0x80002100。期间勿访问 L:。
 - 3.0.4 官方二进制对 Lion kernelcache 缺 0 符号，3.0.5 缺 6 个；10.10/10.11 均缺 2 个占位符。docs/27 §15。
+
+## 2026-12-24 03:50 — Lion 卷锁 holder 改为 12 小时版（pid 1588）
+
+- 3 小时版 pid 1016 心跳到 540s 均 0x80002100 后停止；12 小时版 lion_hold.ps1 4,788 B md5 3a27f97b…（2880×15s）03:49:49 启动 pid 1588：LOCK+DISMOUNT+写主卷头 0x80002100，ALT 已设，03:50:04 心跳双 0x80002100。期间勿访问 L:。docs/27 §15.1。
