@@ -1,7 +1,7 @@
 # Hackintosh-EFI-Lenovo-ZHAOYANG-E43A
 
 > 联想昭阳 E43A 多系统黑苹果方案、实施记录与排错手册
-> 状态：🟢 **进行中**（2026-12-24 04:50）。**v8 config 已写 ESP（md5 `c80ec85b…`），等一次统一重启验证**：10.11/10.10 触摸板（RehabMan VoodooPS2 1.8.25）+ 音频依赖链（Libm→vecLib→IOAudioFamily→VoodooHDA）+ Lion 电源管理（Emulate 14–15.99 + AppleCpuPmCfgLock）。Win8/Win7 用户已自行解决。背光（ACPIBacklight 3.0.5 / Lion 官方 3.0.4）、MT7601U 无线、Lion 备用候选、XP ACPI-off 候选均已备好但**未写入生效项**。XP 引导调研见 docs/28（RetroLoader v1.0 唯一可行）。
+> 状态：🟢 **进行中**（2026-12-24 05:55）。**v8 config 已写 ESP（md5 `c80ec85b…`），等一次统一重启验证**：10.11/10.10 触摸板（RehabMan VoodooPS2 1.8.25）+ 音频依赖链（Libm→vecLib→IOAudioFamily→VoodooHDA）+ Lion 电源管理（Emulate 14–15.99 + AppleCpuPmCfgLock）。Win8/Win7 用户已自行解决。背光（ACPIBacklight 3.0.5 / Lion 官方 3.0.4）、MT7601U 无线、Lion 备用候选、XP ACPI-off 候选均已备好但**未写入生效项**。XP 引导调研见 docs/28（RetroLoader v1.0 唯一可行）。
 > 本仓库是**实验记录仓库**，不是开箱即用的 EFI 发布包；按“不要有大文件”的约定，只收 Markdown、文本配置快照和校验值，**不含** OpenCore.efi、kext、AML、字体、壁纸、DMG/ISO、日志大包等二进制。
 
 这是一台 2009–2010 年代的联想昭阳 E43A（Core 2 Duo T4500 / 2GB / NVIDIA GT218 / Legacy BIOS）。目标是把它做成一台**能塞多少系统就塞多少系统**的多启动练习机：在 **OpenDuet 模拟 UEFI + OpenCore 1.0.8** 之上，同时保留 Windows 8.1 / 11 / 10 / 7 / Vista / 8 / XP / Longhorn，以及 macOS Lion 10.7.3、Yosemite 10.10.5 与 El Capitan 10.11.6。
@@ -41,12 +41,12 @@
 | [docs/28-20261224-XP引导可行方案网上调研.md](./docs/28-20261224-XP引导可行方案网上调研.md) | **XP 引导网上调研**：RetroLoader v1.0 唯一可行；Quibble 需 CSM；ueXPfi 32-bit；XP ACPI-off 候选与 EFI\OC2 依据 |
 | [configs/README.md](./configs/README.md) | 三份 OpenCore config 快照的差别与用途 |
 
-## 当前状态摘要（2026-12-24 04:50；以 docs/27、docs/28 为准）
+## 当前状态摘要（2026-12-24 05:55；以 docs/27 §24–§27、docs/28 §5–§7 为准）
 
 | 目标 | 状态 | 说明 |
 |:---|:---:|:---|
 | OpenDuet + OpenCore 1.0.8 引导 | ✅ | Legacy BIOS 进 OpenCore 菜单 |
-| macOS Lion 10.7.3 (p3) | ⏳ 待重启验证（v7/v8） | Emulate 14–15.99 + AppleCpuPmCfgLock 让 Lion 用真 AICPUPM；Paragon 约 60s 会清主卷头 unmounted 位 → `lion_hold.ps1`（pid 1588，12h）锁卷钉住 `0x80002100`，期间勿访问 L:；历史日志证实原生 ApplePS2 已识别 Synaptics v5.10；背光候选官方 ACPIBacklight 3.0.4 在桌面 |
+| macOS Lion 10.7.3 (p3) | ⏳ 待重启验证（v7/v8） | Emulate 14–15.99 + AppleCpuPmCfgLock 让 Lion 用真 AICPUPM；Paragon 约 60s 会清主卷头 unmounted 位 → `lion_hold.ps1`（pid 3584，72h）锁卷钉住 `0x80002100`，期间勿访问 L:；历史日志证实原生 ApplePS2 已识别 Synaptics v5.10；背光候选官方 ACPIBacklight 3.0.4 在桌面 |
 | macOS El Capitan 10.11.6 (p11) | ⏳ 待重启验证（v8） | 触摸板换 RehabMan VoodooPS2 1.8.25（无 VoodooInput）；音频补 Libm→vecLib→IOAudioFamily→VoodooHDA 2.9.2；USBMap.kext（v6，EH01/EH02）；静态 IP 192.168.1.2/24；背光与 MT7601U 包在桌面未安装 |
 | macOS Yosemite 10.10.5 (p13) | ⏳ 待重启验证（v8） | 同 v8：RehabMan VoodooPS2 + VoodooHDA（10.10 缓存自带 IOAudioFamily/vecLib/Libm）；USB 走原生 UHCI 栈；静态 IP 192.168.1.2/24；背光候选 3.0.5 在桌面 |
 | Windows 8.1 (p2) | ✅ 主力维护系统 | WMI 192.168.2.8 可用（自 12-23 04:34 起未重启）；RDP/HFS+ 已配 |
