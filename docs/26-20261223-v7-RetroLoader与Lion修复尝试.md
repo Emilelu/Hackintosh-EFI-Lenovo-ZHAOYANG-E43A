@@ -64,12 +64,12 @@ multi(0)disk(0)rdisk(0)partition(4)\WINDOWS="Windows XP Professional x64 Edition
 - **已安装：AHCINT 1.8.0.0 amd64**（`Retro-Driver-Consortium/rdc-ahciwin` 的 `bin/2KXP/amd64/ahcint.sys`，65,616 B，SHA256 `2cf51253f2e3d5186c419d232bfcc5302fd9caf4adf0d0bb4a62a63bd9125458`）。这是 RetroLoader README 点名的 AHCINT；README 写明支持 XP x64/Server 2003 x64 的 boot AHCI，INF v1.8 的 amd64 设备表含 `PCI\VEN_8086&DEV_2929&CC_0106`（还有 0104/0180）。
 - 已核对：AHCINT 的 imports 在 XP x64 上全部可解析（NTOSKRNL 18 个 0 missing；SCSIPORT.SYS 11 个 0 missing），PE subsystem 5.2、machine x86-64。README 说 x64 版为 test-signed；XP x64 不强制驱动签名（MBRGPTNT README 同结论），但仍需实测。
 - 离线安装（16:35 前后，写回 `N:\WINDOWS\system32\config\system`；最终 hive md5 `C1650907E5101055355A82D1AA9305B4`，含 AHCINT 的副本 `C:\Windows\Temp\xp_system_after_v7_ahcint.hive`）：
-  - 文件 `N:\WINDOWS\system32\drivers\AHCINT.sys`（=6f5616 B）
+  - 文件 `N:\WINDOWS\system32\drivers\AHCINT.sys`（65,616 B）
   - `ControlSet001\Services\AHCINT`：Type=1、Start=0、ErrorControl=1、Tag=40、Group=`SCSI Miniport`、ImagePath=`System32\drivers\AHCINT.sys`、DisplayName=`AHCINT SATA AHCI Storage Controller (x64)`
   - `...\Services\AHCINT\Parameters\PnpInterface\5`=1；另按 txtsetup.oem 的 `[Config.scsi.AHCINT]` 抄了 Tag/Type/Start/Group/ErrorControl 这些值。
   - `ControlSet001\Control\CriticalDeviceDatabase\pci#ven_8086&dev_2929&cc_0106`（另加 `cc_0104` 与不带 CC 的）：Service=`AHCINT`、ClassGUID=`{4D36E97B-E325-11CE-BFC1-08002BE10318}`（INF 的 SCSIAdapter GUID）
   - 没有为改 hive 再动 Enum\Root 的 ACL（AHCINT 不需要 PnP root 子键）。
-- 其余链路仍不确定：**MBRGPTNT v1.3 x64 的源码/二进制里都没有 `RLDRGPT` 字符串**（已查），而 RetroLoader README 说 RLDR 把磁盘 GUID 放在 `RLDRGPT=` load option、MBRGPTNT v1.3 会据此把 ARC boot device 指到它的卷并给 C:。可能对接依赖其它机制（例如 XP x64 自身对 GPT 数据盘的支持 + 内核 ARC 名解析），**需实机验证**。另外 RLDR 的 UEFI stub 在 OpenDuet 上能否拿到 BlockIo/GOP、退出 BootServices 后正常接力，也完全未实测。所以「XP 能启动」仍待验证，但缺 AHCI 驱动这个已确认的硬伤已经补上。
+- 其余链路仍不确定：**MBRGPTNT v1.3 x64 的源码/二进制里都没有 `RLDRGPT` 字符串**（已查），而 RetroLoader README 说 RLDR 把磁盘 GUID 放在 `RLDRGPT=` load option、MBRGPTNT v1.3 会据此把 ARC boot device 指到它的卷并给 C:。不过本轮反查 XP x64 的 ntoskrnl.exe：里面确有 **GPT 头校验代码**（3 处 `EFI PART` 字符串 + GPT header 校验逻辑），说明 XP x64 内核可能本身能读 GPT 分区（Server 2003 SP1 代码基）；RLDR 的 x64 ARC_DISK_SIGNATURE 也写了 GPT GUID 字段（IsGpt/GptSignature）。所以可能不需要 MBRGPTNT 的 RLDRGPT 就能解析 boot 卷；**需实机验证**。另外 RLDR 的 UEFI stub 在 OpenDuet 上能否拿到 BlockIo/GOP、退出 BootServices 后正常接力，也完全未实测。所以「XP 能启动」仍待验证，但缺 AHCI 驱动这个已确认的硬伤已经补上。
 
 ## 3. Lion 遗留项（v7，待用户实测）
 
