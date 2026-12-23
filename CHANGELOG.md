@@ -159,3 +159,9 @@
 
 - `-vga none -device bochs-display`（GOP 帧缓冲，无传统 VGA）重跑 `retro-gopblog.img`：ntbtlog 第二次启动 93 行，ndisuio.sys 之后继续到 mrxdav/HTTP/secdrv/srv/ipnat，与 NTLDR 基线末尾一致；480 s 仍停 1280×800 XP splash。
 - 该配置缺 vgapnp.sys、e1G5132e.sys（无 VGA，PCI 槽位变化后网卡驱动未加载）。对比 `-vga std`+GOP 的 86 行停在 ndisuio。故 VGA/网卡驱动存在是变量；下一步 `-vga std -nic none` 对照。docs/26 §6.7。
+
+## 2026-12-23 19:56 — `-nic none` 也过 ndisuio：变量是 e1G5132e（QEMU e1000）驱动
+
+- `-vga std -nic none`：ntbtlog 94 行（vgapnp+gopfb 有，e1G5132e 无），过 ndisuio 到 srv/ipnat；截图 t=120 起为 640×480 XP 启动徽标（hash 4bac9aac23）到 480 s 不变。
+- 与 Class 3 跑的共同点：均未加载 e1G5132e.sys。有网卡的 std-VGA 跑则加载并在 ndisuio 停住 → 卡点=e1000 网卡驱动（服务 E1000 Start=3）。正在做“网卡在、E1000 Start=4”的精确对照。docs/26 §6.8。
+

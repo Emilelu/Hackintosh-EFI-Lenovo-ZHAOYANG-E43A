@@ -183,3 +183,10 @@ multi(0)disk(0)rdisk(0)partition(4)\WINDOWS="Windows XP Professional x64 Edition
 - 与 6.6 的 `-vga std` + `/VIDEO=GOP` 跑（ntbtlog 86 行，停在 ndisuio）对比，唯一改变是显示设备：去掉传统 VGA 后 PCI 上 bochs-display 占 device 2、e1000 网卡挪到 device 2 位置；该跑里 **e1G5132e.sys 与 vgapnp.sys 都没有加载**。即“VGA 硬件存在与否（以及随之缺的 vgapnp/e1G 驱动）”会影响 RLDR 引导能走到哪。
 - 下一步对照：`-vga std -nic none` 去掉网卡（看是否 NIC 驱动是 ndisuio 之后停住的变量）；结果随后补。
 
+### 6.8 2026-12-23 19:49–19:56 — 去掉网卡（`-nic none`）也越过 ndisuio：变量是 e1G5132e（E1000）驱动
+
+- `-vga std -nic none`（其余同 6.7，盘仍 `retro-gopblog.img`，带 `/VIDEO=GOP /BOOTLOG`）：新一段 ntbtlog（11:49:53 起）94 行，**有 vgapnp 和 gopfb，但没有 e1G5132e.sys**；y 过 ndisuio 之后继续到 mrxdav/CdaC15BA/CdaD10BA/HTTP/secdrv/srv、`Did not load ipnat.sys`。
+- 截图：t=90 还是 RLDR 文本控制台，t=120 起变成 640×480 的 Windows XP 启动徽标（1280×800 画布黑底中央，hash 4bac9aac23），到 480 s 不变 → 过了 ndisuio，但还没到登录画面（NTLDR 基线 30 s 到）。
+- 6.7（Class 3，无 VGA）和本次（无 NIC）两个能过 ndisuio 的跑法共同点是：**都没有加载 e1G5132e.sys**（Class 3 里 e1000 在 device 2，驱动未载；noNIC 里网卡不存在）。`-vga std` 有网卡时 e1G5132e 加载，停在 ndisuio → 卡点是 QEMU 的 e1000 驱动 `e1G5132e.sys`（服务名 E1000，Start=3，Group=NDIS）。
+- 精确验证（进行中）：把 hive 的 `ControlSet001\Services\E1000` Start 改 4（目标机 `reg load` 改副本，`xp_hive_e1000off_out.hive`），网卡仍在，跑 `-vga std`。
+
