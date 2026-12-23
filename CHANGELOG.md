@@ -232,3 +232,9 @@
 
 - `PrelinkedKext.c` ~1090–1113：`InternalCachedPrelinkedKext(Context, DependencyId)` 按 CFBundleIdentifier 查，缺则 log `Dependency ... was not found` 并 `continue`；不比较 OSBundleLibraries 版本（VoodooHDA 的 1.1fc9 vs IOAudioFamily 204.4 不挡）。
 - `Link.c` ~1808 `InternalPatchByVtables` 失败 → `Vtable patching failed` → EFI_LOAD_ERROR → 上层 `Prelinked injection ... Invalid Parameter`。与旧日志逐行吻合；v8 的 Libm→vecLib→IOAudioFamily→VoodooHDA 顺序可解析符号。docs/27 §7。
+
+## 2026-12-24 00:54 — 纠正：E43A 网口直连 R7000，必须静态 IP；J:/K: 已恢复 192.168.1.2 静态配置
+
+- 用户 00:52 明确“e43a 现在网口是和我另一台 r7000 的电脑网口相连的，所以要配静态 ip；现在 e43a 在黑苹果要联网只能靠两张无线网卡之一”。
+- 00:19 的 DHCP 改动系误判，已用 12-21 静态原样恢复：J: `8A248925…`（5,746 B）、K: `CBFCF77F…`（5,746 B）；WMI 读回 Manual=True / 192.168.1.2 / Router 192.168.1.1 / DHCP=False。
+- docs/27 §5 重写为“保留静态”，§6 引用同步；后续查无线方案（BCM4315 / MT7601U）写入 §8。
