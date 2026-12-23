@@ -215,3 +215,9 @@
 ## 2026-12-24 00:10 — 10.10 缓存核查：已含 IOAudioFamily/vecLib/Libm（v8 音频链仅限 10.11）
 
 - 解码 K: prelinkedkernel（15,266,436 B，md5 8C4239C5… → 40,411,136 B）：IOAudioFamily 203.3 / vecLib 1.2.0 / Libm 1 均在缓存内；还见旧 VoodooHDA 2.7.3 标识（S/L/E 现无此 kext）。10.10 不属缺依赖；v8 三条音频 kext MinKernel=15.0.0 不影响 10.10。docs/27 §4。
+
+## 2026-12-24 00:19 — macOS 有线网络改回 DHCP（192.168.1.2 静态已过时）
+
+- 现状复核：局域网为 192.168.2.0/24（主机 Wi-Fi 192.168.2.6，网关/DHCP 192.168.2.1；E43A 8.1 走 USB Wi-Fi 192.168.2.8）。12-21 写入 J:/K: 的静态 192.168.1.2/网关 192.168.1.1 不在同一网段，作废。
+- J:（10.11）8A248925…(5,746 B) → BBC534F6…(5,384 B)；K:（10.10）CBFCF77F… → 6A3F9F11…；en0 服务 IPv4=DHCP、DNS={}，其余服务与 ServiceOrder 不变；plutil OK；SMB 读回一致。
+- 备份：两卷 `preferences.plist.bak_before_dhcp_20261224`（= 改前）；目标机仍未重启（BOOT 12-23 04:34）。docs/27 §5。
