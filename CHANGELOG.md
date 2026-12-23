@@ -204,3 +204,10 @@
 
 - A（Add 关、Patch/Quirk 开）od18：无 A5；B（Add 开、Patch/Quirk 关）od19：无 A5，ntbtlog 85 行 ndisuio gopfb1 e1g0；原样全开 od12 才 A5 → 可能需组合。docs/26 §6.16。
 
+
+## 2026-12-24 00:05 — 黑苹果 v8：触摸板换 RehabMan VoodooPS2 1.8.25；VoodooHDA 依赖链 Libm→vecLib→IOAudioFamily
+
+- 用户 23:10 叫停 XP，RetroLoader XP 线暂停；转黑苹果问题。
+- 触摸板：S:\EFI\OC\Kexts\VoodooPS2Controller.kext 整体换 RehabMan 2016-1208 v1.8.25 整包（无 VoodooInput，8 文件）；config 删 v7 的 VoodooInput 条目，Controller+3 插件 MinKernel 14.0.0–15.99.99（Lion 不动）。
+- 音频根因（旧 OC 日志 opencore-2026-12-17-173414.txt）：`OCAK: Dependency com.apple.iokit.IOAudioFamily was not found for kext org.voodoo.driver.VoodooHDA` → `Prelinked injection VoodooHDA.kext - Invalid Parameter`。解码 J: prelinkedkernel（LZVN，42,876,928 B）确认无 IOAudioFamily / vecLib / Libm。
+- v8 Kernel->Add 新增（都限 10.11）：Libm.kext → vecLib.kext → IOAudioFamily.kext（10.11 原文件）→ 原 VoodooHDA 前。config v8 md5 c80ec85b… 52,656 B，ocvalidate 0 issue；备份 config.plist.bak_before_v8_20261224（v7 5a1b…）、Kexts\VoodooPS2Controller.kext.bak_before_v8。docs/27。
