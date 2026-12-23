@@ -111,3 +111,12 @@
 - 已放 S:\EFI\XORBOOT\xorboot.efi（0.2.2 内嵌，1,529,856 B，md5 ACE80025…）与 xorboot.xor（198,398 B，md5 4D90652D…；第 1 项 Windows Vista Lite x64 → GPT8 \Windows\System32\Winload.efi）。
 - USBMap.kext Info.plist md5 047CE57A…；UHCI 两条 Block 保留。XORBOOT UEFI 不支持 XP/NT5；XP 仍无解。
 - 驱动方案/排错顺序/文件清单：`docs/24-20261223-XORBOOT中转与USBMap及驱动方案.md`。未重启；待用户实测 v6。
+
+
+## 2026-12-23 16:20 — RetroLoader XP x64 预置 + Lion 电源管理候选（v7）+ fsck 收尾
+
+- v7 写 ESP（md5 `5A1B99B51A8331E6C5F67539FCE37757`，51,580 B，ocvalidate 1.0.8 无问题；备份 `config.plist.bak_before_v7_20261223` = v6 `97FA904C…`）。相对 v6 只差：Misc->Entries 加 `RetroLoader XP`（`\EFI\RetroLoader\BOOTX64.EFI`）；`Kernel->Emulate` MinKernel=14.0.0 / MaxKernel=15.99.99（Lion 不再套 DummyPowerManagement）；`Kernel->Quirks->AppleCpuPmCfgLock=true`；**没有** v5 的 IOGraphics patch（避免同改多变量）。
+- XP x64：p4 的 NTFS 卷已从 p4+32256 移到 p4 起始（raw 写 4,285,338,624 B；N: 可挂载，boot.ini/ntoskrnl 在）。ESP 放 `S:\EFI\RetroLoader\BOOTX64.EFI`（sha256 cb2995d3…）+ `RLDR.INI`（partition(4)、/noexecute=optin /fastdetect /VIDEO=AUTO）。N: 的 XP SYSTEM hive 离线加入 MBRGPTNT v1.3 x64 服务 + Enum\Root\MBRGPTNT\0000（改过该 hive 的 Enum\Root ACL 让 Administrators 可写）+ gopfb 服务（1280×800）；拷贝 mbrgptnt.sys / gopfb.sys 到 drivers。备份 `C:\Windows\Temp\xp_system_before_mbrgptnt_gopfb_v7.hive`。
+- **XP 仍未可启动**：缺 XP x64 AHCI 驱动。Win8.1 的 iaStorV 8.6.2.1019 缺 3 个 XP ntoskrnl 导出；Vista iaStorV 6.2 imports 通过但 INF/二进制无 2929；Vista/Win7 msahci 需 AtaPort（XP 无）；UniATA 0.47a 只有 i386。MBRGPTNT 里也找不到 README 说的 RLDRGPT 字符串。预计 0x7B，需实测确认。
+- Lion fsck：`Hfsplus`/`HfsplusRec` Start 由 3/2 改为 4（禁用，重启生效；当前会话仍 Running 停不掉）；运行 `lion_finalize_fsck.ps1` 把 p3 主/备卷头写回 0x80002100（journal clean；16:07 一次，之后因 Get-PSDrive 枚举又被清回，最终再跑一次，结果见 docs/26）。
+- 新增 `docs/25-20261223-黑苹果驱动分项执行方案.md`（按用户 6 节提纲：硬件确认/触摸板/背光/有线/无线/顺序/最小风险/10.7–10.11 差异/需实测清单）与 `docs/26-20261223-v7-RetroLoader与Lion修复尝试.md`。未重启；待用户按 docs/26 §4 验证。
