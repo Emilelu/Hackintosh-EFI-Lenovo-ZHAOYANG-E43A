@@ -184,3 +184,8 @@
 - 制作 4.28GB FAT32 XP 卷（hdiutil+newfs_msdos -F 32，cp -R 2.6GB）→ retro-fat32.img；Class 3 跑 ntbtlog 84 行（fastfat.sys，无 ntfs.sys，无 e1G），停 ndisuio，屏幕 dd9dc85a85 黑屏光标；1200s 长测同。
 - 未复现上游“XP x64 FAT32 到桌面”。docs/26 §6.12。
 
+## 2026-12-23 22:20 — OpenDuet 在 QEMU 复现成功（OpenCore 菜单）；RetroLoader 条目 DevicePath 没对上
+
+- S: ESP（33MB zip）→ 200MB OpenDuet 盘（boot0+boot1f32）→ QEMU SeaBIOS 显示完整 OpenCanopy 菜单；send-key Right×2+Enter 选 RetroLoader XP → 退回；日志 OCB: LoadImage failed - Not Found。
+- 3 种 Path 尝试均 NotFound；OpenShell map 黑屏。下一步按真机 GPT GUID 造盘。docs/26 §6.13。
+

@@ -217,3 +217,12 @@ multi(0)disk(0)rdisk(0)partition(4)\WINDOWS="Windows XP Professional x64 Edition
 - 1200 s 长测：13 张截图全 dd9dc85a85 → 不是慢，是停住。
 - 结论：FAT32 没复现“到桌面”，比 NTFS Class 3（93 行到 srv）更早停。本地 QEMU/OVMF 与上游测试条件仍有差别（安装来源/驱动集/QEMU 版本等）；本轮起不再在 QEMU 深挖，待用户重启真机看。
 
+### 6.13 2026-12-23 21:28–22:20 — OpenDuet 环境在 QEMU 复现：OpenCore 菜单出现，但 RetroLoader 条目 DevicePath 未对上
+
+- 从目标机把 S: ESP 打包（.NET ZipFile→C:\Windows\Temp\s_esp.zip，33.4 MB，解压 375 个文件 / 56 MB）取回本地（`s_esp`）。
+- 按 OpenCorePkg `Utilities/LegacyBoot/QemuBuild.command`（macOS 流程）造 200MB OpenDuet 盘：hdiutil create 200m UNIVERSAL HD → diskutil partitionDisk MBR fat32 → /dev/rdisk9 写 boot0 (446 B) + PBR 写 boot1f32（保留 3..89 原字节、496..509 随机）+ 活动位 0x80 → 拷入 S: 全部内容 → `openduet.raw`。
+- QEMU SeaBIOS（-machine pc -m 1024 -vga std，无 OVMF）启动：**OpenCore 1.0.8 OpenCanopy 菜单出现**（Screenshot：Windows / Hackintosh (Lion) / XORBOOT Vista / RetroLoader XP / Reset NVRAM）→ OpenDuet 环境复现成功。
+- 把本地 config 副本的 Lion/Vista 条目 enabled=false、Timeout=60，菜单变 Windows / ESP / RetroLoader XP / Reset NVRAM；用 QMP send-key（qcode 对象）Right×2 + Enter 选中 RetroLoader XP：菜单渐隐 1.75 s → 退回菜单。OpenCore 日志 `OCB: LoadImage failed - Not Found`（20 行内唯一错误）。
+- 试过 3 种 Path 都 NotFound：原真机 GPT 设备路径（HD(1,GPT,187E69F1…,0x28,0x64000)）；短路径 `\EFI\RetroLoader\BOOTX64.EFI`；MBR 全路径 `…/HD(1,MBR,0x00000000,0x3F,0x63F9C)/\EFI\RetroLoader\BOOTX64.EFI`。
+- 试把 OpenShell.efi 拷成 \boot 进 UEFI Shell 查 map：屏幕切成 720×400 文本模式但全黑（无输出），没拿到设备路径。下一步：按真机磁盘的 GPT 分区布局/同一 GUID 造盘，或从 OpenCore 源码确认 OpenDuet 下的 device path 文本。
+
