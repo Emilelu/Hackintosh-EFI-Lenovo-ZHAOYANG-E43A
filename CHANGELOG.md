@@ -323,3 +323,9 @@
 ## 2026-12-24 04:32 — round 31：ACPIBacklight 3.0.5 脚本按 Darwin 版本分 S/L/E 与 /L/E；zip 3c034a79 已覆盖 J/K 桌面
 
 - 官方 Makefile 规则：<Darwin 15 → S/L/E，>=15 → /L/E。新 install_acpibacklight.sh 1,758 B md5 f869cd88…；zip 20,770 B md5 3c034a797ffd045e1def30019fb212b1；J/K 桌面回读一致。docs/27 §20。
+
+## 2026-12-24 04:46 — round 32–35：v5 归档日志证 IOGraphics 补丁 Not Found（panic 源自 Emulate 改真 AICPUPM）；AppleCpuPmCfgLock 在 Lion 有 10 个可打站点；新增 Lion 备用候选（Block ACPI_SMC_PlatformPlugin）
+
+- 12-21-165212 归档 OC 日志：IOGraphicsFamily patch 13 Not Found ×2；FakeSMC/VoodooPS2 的 Invalid Parameter 非致命（12-17 全日志最终 Success）。
+- AppleCpuPmCfgLock 模拟：Lion AICPUPM64.bin 与 kernelcache 各 10 个 mov ecx,0xE2→wrmsr 可打站点。
+- configs/oc-config-v8-lion-blocksmc-candidate-20261224.plist 53,133 B md5 3a87d191b370ae1034186d681b349282：Emulate Min/Max 清空 + Kernel->Block ACPI_SMC_PlatformPlugin Lion(11.0.0–11.99.99) Disable；ocvalidate OK；仅仓库，未写 ESP。docs/27 §21。
