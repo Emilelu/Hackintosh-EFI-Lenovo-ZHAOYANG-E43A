@@ -194,3 +194,9 @@
 - Path 前缀改 QEMU PIIX3 的 Pci(0x1,0x1) 后 OpenCore 能加载 RLDR；但 2 盘时 RLDR 只枚举 1 分区 halting。造单盘 GPT 布局 gptod.img（p1=200MB 0x28/0x64000/GUID 187E69F1；p4 移到 450600）→ od12：RLDR 21/21 驱动→内核；ntbtlog 94 行到 srv/ipnat（gopfb 1、e1g 0）。
 - 之后 640×480 STOP 0x000000A5 ACPI_BIOS_ERROR（SeaBIOS/OpenDuet ACPI 表）。docs/26 §6.14。
 
+## 2026-12-23 23:10 — 0xA5 根因=OpenCore ACPI 注入；纠正 6.14 的 ntbtlog 误读
+
+- 0xA5: P1=0x11/P2=0x8 DSDT 加载失败；pmemsave 见 RSDT 里 OpenCore Add 的 SSDT-EC-LAPTOP/PNLF/WIFI-DISABLE。config 关闭 ACPI Add/Patch/Quirks → 0xA5 消失，1024×768 XP splash。
+- 更正：6.14 的 94 行 ntbtlog 是旧日志（v7 无 /BOOTLOG）。加 /BOOTLOG 重测：od15(默认e1000) 85 行 ndisuio；od16(-nic none,AUTO) 84 行；od17(-nic none,GOP) 85 行 gopfb True e1g False 仍停 ndisuio（OVMF 同配置 93 行）。
+- 真机 v7 config 的 ACPI Add 会让 XP 走 OpenCore 时 0xA5。docs/26 §6.15。
+

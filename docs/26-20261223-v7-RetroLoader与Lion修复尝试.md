@@ -232,6 +232,18 @@ multi(0)disk(0)rdisk(0)partition(4)\WINDOWS="Windows XP Professional x64 Edition
 - **单盘 GPT 重布局** `gptod.img`（4,516,085,760 B）：在 retro-gopblog GPT 上改 p1 为真机同型 [0x28,0x64000]（200MB，GUID 187E69F1-A32A-4A4A-AFAA-4618522F8CE0，attr 0x4）并写入 S: 的 FAT32 内容（含 boot1f32 PBR）；p2 409640–430119、p3 430120–450599；**p4 移到 450600–8820401** 搬 Xp 卷；主/备 GPT 头 CRC 重算；MBR 写 boot0(446B)、保护项改 total-1。
 - 单盘 od12：OpenCore 菜单只剩 3 项 **Windows / RetroLoader XP / Reset NVRAM** → QMP send-key Right×1+Enter → RLDR 显示控制台（serial: `ntload: loaded 21/21 boot drivers`…`entering long mode and jumping to kernel`）。
 - 显示走的是 `UEFI: built-in Bochs VGA BIOS ... display: virtual VGA ... (stock vga.sys)`（-vga std 的 option ROM 路径，非 GOP）。
-- XP 卷 ntbtlog 最新段 94 行：gopfb True、e1g False，列出到 srv.sys / Did not load ipnat.sys——和之前 noNIC 最优同型（越过 ndisuio 到 srv）。
+- ~~XP 卷 ntbtlog 最新段 94 行：gopfb True、e1g False，列出到 srv.sys / Did not load ipnat.sys——和之前 noNIC 最优同型（越过 ndisuio 到 srv）。~~ **【6.15 更正】此句是误读：v7 的 RLDR.INI 没 /BOOTLOG，94 行是 xpvol-test 的旧日志（12:19:19.500），不是 od12 的。**
 - 随后 640×480 蓝屏 **STOP 0x000000A5 (ACPI_BIOS_ERROR)**： “The BIOS in this system is not fully ACPI compliant…” → QEMU SeaBIOS/OpenDuet 的 ACPI 表问题（类似早前 Q35 OVMF 的 A5 结果），不是 RLDR/我们的 hive。真机 OpenDuet 走真 BIOS 的 ACPI 表，待真机验证。
+
+### 6.15 2026-12-23 22:45–23:10 — 0xA5 根因=OpenCore ACPI 注入；改正 6.14 的 ntbtlog 误读；OpenDuet 下仍停 ndisuio
+
+- 【更正 6.14】od12 的「ntbtlog 94 行」是误读：真机 v7 RLDR.INI 没有 `/BOOTLOG`；那份 94 行是 xpvol-test 上的旧日志（Service Pack 12:19:19.500）。od12 的实际驱动清单没有日志证据。
+- 0xA5 参数（微软文档）：P1=0x11「无法进入 ACPI 模式」、P2=0x8「ACPI 加载 DDB(DSDT) 失败」、P3=表指针、P4=creator revision。QMP `pmemsave 0x3f800000+4MB`：RSDT@0x3fa66000（BOCHS，64 B）里除 FACP 与 3 个 SSDT 外，还有 OpenCore `ACPI->Add` 的 3 个 SSDT：RAPID（SSDT-EC-LAPTOP 190B）、HACK（SSDT-PNLF 128B）、OC（SSDT-WIFI-DISABLE 90B）；FACP/SSDT 校验和不等于 0（被 OC 改过）。
+- gptod 的 config 副本：`ACPI->Add` 3 条 Enabled=false、`ACPI->Patch` 5 条 Enabled=false、`ACPI->Quirks` 全 false → 重跑 od14：**0xA5 消失**，画面 1280×800→640×480→1024×768（bd3d7a9b）→4e36d9f8（XP x64 splash），480 s 不变。
+- 给 gptod 的 RLDR.INI 加 `/BOOTLOG` 后（ACPI off）：
+  - od15（默认 e1000、-vga std、VIDEO=AUTO）：新段 85 行停 ndisuio，e1g True，gopfb False。
+  - od16（-nic none、VIDEO=AUTO）：84 行停 ndisuio，gopfb False，e1g False。
+  - od17（-nic none、/VIDEO=GOP）：85 行停 ndisuio，gopfb True，e1g False；屏幕 2560×1600 RLDR 控制台→黑屏。
+- 即 OpenDuet 下躲开 A5、去掉 e1G、上 gopfb 后仍停 ndisuio（85 行）；OVMF 同配置 93 行到 srv → OpenDuet/SeaBIOS 环境还有别的差异。
+- **真机影响**：v7 config 的 `ACPI->Add`（SSDT-EC-LAPTOP、SSDT-PNLF、SSDT-WIFI-DISABLE）会让 XP x64 经 OpenCore 启动时 STOP 0xA5。要在真机用 RetroLoader XP 前需处理（例如临时禁这 3 个 ACPI 注入；但 SSDT-WIFI-DISABLE 等原为 Lion 60 秒等待而设，需权衡）。
 
