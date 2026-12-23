@@ -314,3 +314,8 @@
 ## 2026-12-24 04:17 — round 28：J/K 日志里的 ACPI_SMC_PlatformPlugin 超时仅 10–15s 启动期消息，loginwindow 14–22s 出现，无 60s 卡顿
 
 - J_system.log / K_system.log 各 2 次启动含该超时（DummyPowerManagement 预期副作用）；10.11 boot→loginwindow 22s（+14/15s 到超时行），10.10 14s（+11/12s）。无 InterfaceNamer/quiesce、无 panic。v8 Emulate 14–15.99 不变。docs/27 §19。
+
+## 2026-12-24 04:28 — round 30：XP 专用 ACPI 全关 config 候选（22cfb1c6…，ocvalidate 通过，仅仓库）+ 源码确认 EFI\OC2 第二实例可行
+
+- configs/oc-config-v8-xp-acpi-off-candidate-20261224.plist 52,663 B md5 22cfb1c6a6aa6077f1ce30edb690cb86：仅关 ACPI Add[0/1/3]、Patch[3/4]、Quirks FadtEnableReset/ResetLogoStatus 共 7 项；Kernel/Emulate/Entries/Drivers 同 v8。未写 ESP。
+- Bootstrap.c 相对路径规则 + OpenCore.c StorageRoot=OpenCore.efi 父目录 → EFI\OC2 独立 config/ACPI/Drivers；ACPI Add/Patch 无 MinKernel 字段。docs/28 §3–§4。
