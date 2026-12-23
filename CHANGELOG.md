@@ -127,3 +127,10 @@
 - imports 核对：XP x64 ntoskrnl 18 个、scsiport 11 个均 0 missing；subsystem 5.2 x64。
 - 已拷到 N:\WINDOWS\system32\drivers\AHCINT.sys，并离线写 XP SYSTEM hive：Services\AHCINT（Type=1 Start=0 ErrorControl=1 Tag=40 Group=SCSI Miniport ImagePath=…）+ Parameters\PnpInterface\5=1 + CriticalDeviceDatabase `pci#ven_8086&dev_2929&cc_0106` 等三条（Service=AHCINT, ClassGUID {4D36E97B-…}）。最终 hive md5 C1650907E5101055355A82D1AA9305B4；副本 xp_system_after_v7_ahcint.hive。
 - 仍未验证：MBRGPTNT v1.3 无 RLDRGPT 字符串的对接疑点、OpenDuet 上 RLDR 的 BlockIo/GOP/ExitBootServices 是否可用、AHCINT test-signed 驱动在 XP x64 能否加载。需用户重启实测。
+
+## 2026-12-23 17:10 — RLDR NTFS 目录 run 上限实锤 + QEMU/OVMF 到 XP 启动画面 + 目标补丁
+
+- 本地 QEMU+OVMF GPT 测试盘（ESP 64MB FAT32 + p4 XP 卷）：RLDR 一开始找不到 `\WINDOWS\SYSTEM32\ntoskrnl.exe`；同一现象在未修改的 xp64.vol.img 上也复现。自己编译 RLDR `ntfs.c` harness 定位：system32 的 `$INDEX_ALLOCATION` 有 64 个 run，而 RLDR `dir_lookup` 的 `RUN runs[32]/parse_runs(...,32)` 只读前 32 个。
+- 写 `fix_index.py`：把 system32 的 66 个 index 簇搬到连续 LCN 72182，改 MFT 记录 29 runlist 为单 run，更新 `$Bitmap`；harness 通过。QEMU 重跑：RLDR 显示 PAGE 列表（含 AHCINT/mbrgptnt）与 `ntload: kernel architecture AMD64`，随后出现 Windows XP x64 启动画面（1024×768，TCG 300s 仍在 splash，未到桌面）。
+- 同一索引补丁已 raw 写到目标 p4（N: LOCK+DISMOUNT；pre→post SHA256 记于 docs/26 §6）。首次因 NTFS 元数据改过 MFT 记录导致 pre hash 不符而安全中止，重建补丁后成功。
+- 仍未验证：OpenDuet 上的 RLDR stub；Q35/AHCI 下 AHCINT 是否接管；XP 桌面。docs/26 §6。

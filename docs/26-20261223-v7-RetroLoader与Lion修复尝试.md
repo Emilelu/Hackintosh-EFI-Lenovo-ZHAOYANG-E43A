@@ -102,3 +102,53 @@ multi(0)disk(0)rdisk(0)partition(4)\WINDOWS="Windows XP Professional x64 Edition
 - 此前 08:07:46 的一次也成功把 PRI 写回 0x80002100，但之后为了找 AHCI 驱动做了 `Get-PSDrive` 枚举，Paragon 又把 PRI 清回 0x80002000（08:13 raw 读确认）。所以 **08:17:45 这次是最终一次**；此后没有再用 Get-PSDrive/Get-Volume/Explorer 访问 L:（也不再做 raw 读——脚本已打印 FINAL）。
 - `Hfsplus`/`HfsplusRec` 的 Start 均已是 4：下次启动 Windows 8.1 时 Paragon 不再加载，L: 不会自动挂载，也不会再清 unmounted 位。恢复方法见 §3。
 - 用户下一步：**重启后直接选 Hackintosh (Lion)** 测试 v7（60s 是否消失 / 是否还 panic）；在此之前不要打开 L: 或用任何会挂载它的工具。若先回 8.1 验证其它项，L: 不会自动挂载（Start=4），但也不会再清位。
+
+## 6. 2026-12-23 傍晚 QEMU/OVMF 实测：RLDR 的 NTFS 目录 run 上限与修复
+
+> 这是本轮最有价值的验证：在本地 QEMU + OVMF（不是 OpenDuet）用 GPT 测试盘走通到 Windows XP x64 启动画面。
+
+### 6.1 测试盘
+
+- 本地镜像 `/private/tmp/retro-test/retro-test.img`（GPT、4.37 GB）：
+  - p1 ESP 64 MB FAT32（`newfs_msdos -F 32`，`hdiutil` 挂载后写入）
+  - p2/p3 各 10 MiB 假分区（Microsoft basic data，凑成 p4 的 GPT 第 4 项）
+  - p4 = 4,285,338,624 B 的 XP 卷副本（来自 `xp64.vol.img`，已 ntfscp 进目标最终 `xp_system_after_v7_ahcint.hive` 和 AHCINT/gopfb/mbrgptnt 三个 .sys）
+- ESP：`/EFI/BOOT/BOOTX64.EFI`（sha256 cb2995d3…，与目标机同一文件）+ 同目录 `RLDR.INI`（同目标机内容：timeout=10、partition(4)、/noexecute=optin /fastdetect /VIDEO=AUTO）。
+- QEMU 10.0.3：`-machine pc -m 1024 -smp 1 -cpu qemu64`，OVMF `edk2-x86_64-code.fd` + 全新 `edk2-i386-vars.fd` 副本作 pflash；IDE 磁盘；QMP screendump 每 10–30 s 抓图。
+
+### 6.2 第一轮：RLDR 找不到 ntoskrnl（不是 hive 修改造成）
+
+- RLDR 打印 `RLDR 1.0 (UEFI x64)`、`UEFI mode...`、`partitions: 4`、读到 `EFI\BOOT\RLDR.INI`，显示 `arc=multi(0)disk(0)rdisk(0)partition(4) root=\WINDOWS ...`，随后：
+
+  ```
+  boot.ini: \WINDOWS\SYSTEM32\ntoskrnl.exe not found, probing
+  part0 fs=FAT start=0x800
+  part3 fs=NTFS start=0x2a800
+  (reached end of current stage) halting.
+  ```
+
+- 用**原始未改**的 `xp64.vol.img` 做同样测试，报错完全相同 → 不是 ntfscp/hive/驱动导致。
+- 本地把 RLDR 的 `src/ntfs.c` 编成 64 位测试 harness（`/private/tmp/ntfs-harness`），调用 `ntfs_mount`/`ntfs_open`：`\WINDOWS`、`\SYSTEM32` 可以找到（目录没 $DATA 所以 open 返回 -1 正常），`hal.dll`/`config\system`/`boot.ini` 都可打开，**只有 `ntoskrnl.exe` 查不到**（`dir_lookup` 对 system32 返回 ~0）。内存/读取逻辑本身正常。
+- 解析 $MFT 记录 29（system32 目录）：它的 `$INDEX_ALLOCATION`（270,336 B = 66 簇）runlist 有 **64 个 run**（大量 1 簇离散块，LCN 从 403,234 到 515,938 再到 108,078/145,548）。RLDR 的 `dir_lookup` 里是 `RUN runs[32]; parse_runs(..., 32);` → 只读前 32 个 run（约前一半 index 块），`ntoskrnl.exe` 的索引条目在后半 → 找不到。这解释了 README 表格里 XP x64 只列「FAT32 测试」而不是 NTFS。
+
+### 6.3 修复：把 system32 的索引分配搬到连续簇（本机同样已打）
+
+- 本地脚本 `/private/tmp/retro-test/fix_index.py`：
+  - 解析卷头（512 B/扇区、8 扇区/簇=4096 B、MFT LCN 262144、MFT 运行连续 2148 簇、MFT 记录 1024 B）；
+  - 把记录 29 的 66 个 INDEX_ALLOCATION 块按 VCN 顺序读出，复制到连续空闲段 **LCN 72182..72247（66 簇）**；
+  - 改写记录 29 的 `$INDEX_ALLOCATION` runlist 为单个 run（字节 `31 42 f6 19 01 00`，即 runlist 长度=66 簇、LCN=72182），重算记录 USA fixup；
+  - 更新 `$Bitmap`（记录 6 的 $DATA，run 523125 起 32 簇）清旧 64 run 位、置新 66 簇位。
+- 之后 harness：`\WINDOWS\SYSTEM32\ntoskrnl.exe => 0 size=4496896` 通过。
+- 重新 run QEMU：RLDR 打印了 PAGE 列表（含 AHCINT、mbrgptnt、atapi、Disk、Ntfs 等）与 `ntload: kernel architecture AMD64`、`pe: ntoskrnl.exe ...`，然后 **Windows XP x64 启动画面（1024×768）出现**。在 TCG 下 300 s 仍停在启动画面（可能只是慢，或某个驱动卡住；尚未到登录桌面）。
+- **同样的索引补丁已应用到目标机的 p4**（raw 写，先 `\\.\N:` LOCK+DISMOUNT）：
+  - 先读了 pre 区域；第一次做时发现 MFT 记录 29 在 pre-read 与 patch 之间被 Windows NTFS 元数据更新改了 USN/时间戳（pre hash 不一致 → 安全中止、未写入）；重新读取后用「当前」记录重新计算补丁。
+  - 通过的 pre→post SHA256：
+    - MFT 记录 29 @ 卷内 1,073,771,520：`bda1a4db…` → `89e7e0e690ab7bc337ca3455269f976211592c3aab3be215515646c5d35e9716`
+    - $Bitmap @ 2,142,720,000：`f3cbc02b…` → `d08679afbcf28ee5becf37d0bf14d566d8ce6a39892c741c544cfa9c9193e0e4`
+    - 新索引区 @ 295,657,472：`7c4ad501…` → `97aea440bcae198e42696f66457ab4328fa463ad30b59032dfecf2f1fa5aac44`
+  - 绝对物理偏移 = p4 起始 53,226,766,336 + 上述卷内偏移。
+- 这说明：**OpenDuet 兼容性和真正的 AHCINT/AHCI 硬件路径仍未验证**（该轮 QEMU 用 `-machine pc` 的 IDE 盘，RLDR 只显示了 AHCINT 驱动列表，未证明它在 AHCI 上工作），但 RLDR 的 UEFI 路径、GPT/RLDR.INI 解析、ntoskrnl 加载在 OVMF 上已被证实；这条补丁是让目标机 NTFS XP 能继续加载的必要前置。
+
+### 6.4 Q35 + AHCI 的 OVMF 复测（进行中）
+
+- 用 `-machine q35` + `-device ide-hd,bus=ide.0`（ICH9 AHCI，QEMU 的 device id 是 2922 而非目标 2929）启动同一测试盘，换全新区 OVMF vars（否则会落 UEFI Shell，因为旧 Boot0001 是 IDE 路径）。结果见后续记录。
