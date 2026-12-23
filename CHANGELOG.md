@@ -302,3 +302,7 @@
 
 - 10.11 VoodooHDA 190 缺失符号全由注入 IOAudioFamily/vecLib/Libm 提供；IOAudioFamily `_vDSP_vadd`→vecLib；vecLib 9 个→Libm；ECEnabler 9→Lilu+2 占位；其余 2 占位。10.10 VoodooHDA/IOAudioFamily 0 缺失。
 - VoodooPS2Keyboard 1.8.25 在 10.11 缺 3 个 IOHIKeyboard 方法（10.11 IOHIDFamily 2.0.0 未导出；10.10 有）；1.8.28 同样；otool 无直接调用，OC Link.c 注释 missing symbol 不报错 + Vtables.c patch。docs/27 §16。
+
+## 2026-12-24 04:05 — Lion 背光官方 ACPIBacklight 3.0.4 候选包已放 J:/K: 桌面
+
+- E43A_ACPIBacklight_Lion_304.zip 17,596 B md5 2cf2125b…；官方 3.0.4（binary 7ca32a78…, Info f30b08b6…）+ SSDT 6ca224fc… + install_acpibacklight_lion.sh 40194e4d…（S/L/E，kextcache -update-volume / 回退）。需 v9 候选 config（e8766ba2…）；未安装，ESP 仍 v8。docs/27 §17。
