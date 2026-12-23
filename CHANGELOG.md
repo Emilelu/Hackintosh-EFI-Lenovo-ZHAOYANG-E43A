@@ -276,3 +276,8 @@
 - `S:\EFI\OC\ACPI\SSDT-PNLF-ACPIBacklight.aml` 416 B md5 6CA224FC…；config 仍 v8 C80EC85B… 不含该条目。
 - `Desktop\E43A_ACPIBacklight\install_acpibacklight.sh` 1,070 B md5 a0009d86…（J:/K: 一致），装 /Library/Extensions、kextcache -i /，带 uninstall。
 - 10.8 SDK 头注入构建得 81,088 B e9acdb7a…（349 符号含 2 个 Dispatch(IORPC)）；默认 SDKROOT=macosx 干净重建仍为 80,992 B 83bc2d37…（347 符号）。nm -m 两版全部 dynamically looked up；选用 83bc2d37…。docs/27 §13。
+
+## 2026-12-24 03:07 — round 23：USBMap 端口与 ioreg 对照一致；OpenCore Link.c 对未解析符号容忍（注释 matching KXLD）；3.0.4/3.0.5 缺符号同为 RESERVED/Dispatch 占位符
+
+- USBMap EH01 8 口 PR11–18、EH02 6 口 PR21–26 与 ioreg 完全对应；PR13（指纹）、PR23（MT7601U）UsbConnector=255 internal；SMBIOS MacBookPro6,1 匹配。docs/27 §14。
+- OpenCore Link.c `InternalSolveSymbolNonWeak` 注释：missing symbol 不报错（可能由 VTable patch 处理，matches KXLD）；n_desc 0xfe00 非 weak，仍以 kextstat 为准。
