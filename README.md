@@ -1,7 +1,7 @@
 # Hackintosh-EFI-Lenovo-ZHAOYANG-E43A
 
 > 联想昭阳 E43A 多系统黑苹果方案、实施记录与排错手册
-> 状态：🟢 **进行中**（2026-12-24 05:55）。**v8 config 已写 ESP（md5 `c80ec85b…`），等一次统一重启验证**：10.11/10.10 触摸板（RehabMan VoodooPS2 1.8.25）+ 音频依赖链（Libm→vecLib→IOAudioFamily→VoodooHDA）+ Lion 电源管理（Emulate 14–15.99 + AppleCpuPmCfgLock）。Win8/Win7 用户已自行解决。背光（ACPIBacklight 3.0.5 / Lion 官方 3.0.4）、MT7601U 无线、Lion 备用候选、XP ACPI-off 候选均已备好但**未写入生效项**。XP 引导调研见 docs/28（RetroLoader v1.0 唯一可行）。
+> 状态：🟢 **进行中**（2026-12-24 17:00）。**v9 config 已写 ESP（md5 `661327f1…`，53,401 B）**：在 v8 基础上启用 `SSDT-PNLF-ACPIBacklight.aml` 并加入 `ACPIBacklight.kext` 3.0.5（PNLF SSDT 相对路径 bug 已修为绝对路径）；**Vista 补了 `Boot.sdi`，XP 改 `/VIDEO=GOP /BOOTLOG`**。v8 实测（docs/29）：10.11 触摸板/音频/有线网卡/指纹/WiFi 驱动均已加载；**仍待解：右侧 USB 口（UHCI）鼠标、Ralink 扫描卡死、Vista/XP 黑屏、背光待 v9 重启验证**。Win8/Win7 用户已自行解决。
 > 本仓库是**实验记录仓库**，不是开箱即用的 EFI 发布包；按“不要有大文件”的约定，只收 Markdown、文本配置快照和校验值，**不含** OpenCore.efi、kext、AML、字体、壁纸、DMG/ISO、日志大包等二进制。
 
 这是一台 2009–2010 年代的联想昭阳 E43A（Core 2 Duo T4500 / 2GB / NVIDIA GT218 / Legacy BIOS）。目标是把它做成一台**能塞多少系统就塞多少系统**的多启动练习机：在 **OpenDuet 模拟 UEFI + OpenCore 1.0.8** 之上，同时保留 Windows 8.1 / 11 / 10 / 7 / Vista / 8 / XP / Longhorn，以及 macOS Lion 10.7.3、Yosemite 10.10.5 与 El Capitan 10.11.6。
@@ -39,25 +39,26 @@
 | [docs/26-20261223-v7-RetroLoader与Lion修复尝试.md](./docs/26-20261223-v7-RetroLoader与Lion修复尝试.md) | v7：RetroLoader XP 部署 + Lion 电源管理改动；QEMU/OVMF 与 OpenDuet 复现记录 |
 | [docs/27-20261224-v8-触摸板与音频依赖修复.md](./docs/27-20261224-v8-触摸板与音频依赖修复.md) | **v8 与后续调研**：RehabMan VoodooPS2、IOAudioFamily 依赖链、背光候选、MT7601U、Lion fsck 卷锁持有、v8 符号审计、Lion 备用候选 |
 | [docs/28-20261224-XP引导可行方案网上调研.md](./docs/28-20261224-XP引导可行方案网上调研.md) | **XP 引导网上调研**：RetroLoader v1.0 唯一可行；Quibble 需 CSM；ueXPfi 32-bit；XP ACPI-off 候选与 EFI\OC2 依据 |
-| [configs/README.md](./configs/README.md) | 三份 OpenCore config 快照的差别与用途 |
+| [docs/29-20261224-v9背光修复与XP-Vista启动调整.md](./docs/29-20261224-v9背光修复与XP-Vista启动调整.md) | **v8 实测反馈 + v9**：10.11 USB/USBMap 实测、UHCI 根因线索、ACPIBacklight 3.0.5 与 PNLF 路径修复、Vista Boot.sdi、XP GOP/BOOTLOG、Ralink 卡死证据 |
+| [configs/README.md](./configs/README.md) | OpenCore config 快照的差别与用途 |
 
-## 当前状态摘要（2026-12-24 05:55；以 docs/27 §24–§27、docs/28 §5–§7 为准）
+## 当前状态摘要（2026-12-24 17:00；以 docs/29 为准）
 
 | 目标 | 状态 | 说明 |
 |:---|:---:|:---|
 | OpenDuet + OpenCore 1.0.8 引导 | ✅ | Legacy BIOS 进 OpenCore 菜单 |
-| macOS Lion 10.7.3 (p3) | ⏳ 待重启验证（v7/v8） | Emulate 14–15.99 + AppleCpuPmCfgLock 让 Lion 用真 AICPUPM；Paragon 约 60s 会清主卷头 unmounted 位 → `lion_hold.ps1`（pid 3584，72h）锁卷钉住 `0x80002100`，期间勿访问 L:；历史日志证实原生 ApplePS2 已识别 Synaptics v5.10；背光候选官方 ACPIBacklight 3.0.4 在桌面 |
-| macOS El Capitan 10.11.6 (p11) | ⏳ 待重启验证（v8） | 触摸板换 RehabMan VoodooPS2 1.8.25（无 VoodooInput）；音频补 Libm→vecLib→IOAudioFamily→VoodooHDA 2.9.2；USBMap.kext（v6，EH01/EH02）；静态 IP 192.168.1.2/24；背光与 MT7601U 包在桌面未安装 |
-| macOS Yosemite 10.10.5 (p13) | ⏳ 待重启验证（v8） | 同 v8：RehabMan VoodooPS2 + VoodooHDA（10.10 缓存自带 IOAudioFamily/vecLib/Libm）；USB 走原生 UHCI 栈；静态 IP 192.168.1.2/24；背光候选 3.0.5 在桌面 |
+| macOS Lion 10.7.3 (p3) | ⏳ 待重启验证（v7/v8） | Emulate 14–15.99 + AppleCpuPmCfgLock 让 Lion 用真 AICPUPM；Paragon 约 60s 会清主卷头 unmounted 位 → `lion_hold72.ps1`（pid 3876，72h）锁卷钉住 `0x80002100`，期间勿访问 L:；历史日志证实原生 ApplePS2 已识别 Synaptics v5.10；背光候选官方 ACPIBacklight 3.0.4 在桌面（v9 的 ACPIBacklight.kext 注入 MinKernel 14 不命中 Lion） |
+| macOS El Capitan 10.11.6 (p11) | ⚠️ v8 实测：触摸板/音频/有线网卡/WiFi 驱动已加载；v9 待重启 | v8 实测（docs/29）：VoodooPS2 1.8.25 四件、VoodooHDA 2.9.2、BCM5722D、USBMap 生效；EHCI 上指纹 1c7a:0801、无线 148f:760b 可见。**右侧口是 UHCI（鼠标 1532:0071 在 Windows 挂 UHCI 2934）**，10.11 仍 Block UHCI 防 panic → 鼠标无反应；Ralink 点 Start Scan 卡死。v9 已写 ESP：ACPIBacklight 3.0.5 + 修正后的 PNLF SSDT，待验证背光 |
+| macOS Yosemite 10.10.5 (p13) | ⏳ 待重启验证（v8/v9） | 同 v8：RehabMan VoodooPS2 + VoodooHDA（10.10 缓存自带 IOAudioFamily/vecLib/Libm），USB 走 IOUSBFamily 原生 UHCI 栈；v9 的 ACPIBacklight.kext 覆盖 10.10（MinKernel 14）；静态 IP 192.168.1.2/24；背光包在桌面 |
 | Windows 8.1 (p2) | ✅ 主力维护系统 | WMI 192.168.2.8 可用（自 12-23 04:34 起未重启）；RDP/HFS+ 已配 |
 | Windows 8 (p9) / 7 (p7) | ✅ 用户已自行解决 | 12-24 03:09 用户反馈；win8 任务已标 done |
 | Windows 11 (p5) / 10 (p6) | ⏳ 待验证 / 部分待修 | 详见 docs/11、CHANGELOG |
-| Windows Vista (p8) | ⏳ 新镜像 + 路径修复待验证 | 见 docs/18 §3、docs/20；v6 加了 XORBOOT Vista 条目 |
-| Windows XP (p4) | ⚠️ RetroLoader v1.0 已部署，待真机验证 | p4 已写 XP x64 镜像；hybrid MBR 失败已恢复原 MBR；v7/v8 有 `RetroLoader XP` 条目 + RLDR.INI；调研见 docs/28；若真机 0xA5 用 ACPI-off 候选 |
+| Windows Vista (p8) | ⚠️ XORBOOT 选 Vista 黑屏（有背光），ESC 回菜单 | GUID 已修（21ff8694…）；`S:\EFI\Microsoft\Boot` 缺 `Boot.sdi`，本轮已从 G: 补入（md5 22d9945b…）；BCD 备份为 `C:\Windows\Temp\bcd_hive_20261224.bin`（f2e342cc…），内容未改、G: 无写入；待重启验证 |
+| Windows XP (p4) | ⚠️ RetroLoader 打印 log 后黑屏（有背光），ESC 无响应 | 磁盘证据：`N:\WINDOWS\system32\config\system`、`bootstat.dat` 06:19:25 被写、`wpa.dbl` 06:19:26 → 内核已运行到写盘阶段；本轮 RLDR.INI 改 `/VIDEO=GOP /BOOTLOG`（备份 `.bak_before_gop_20261224`），待重启看画面/ntbtlog |
 | Longhorn 5231 (p12) | ⏳ | 见 docs/11 |
-| 背光（三套 macOS） | ⚠️ 候选就绪未安装 | ACPIBacklight 3.0.5（10.11/10.10）与官方 3.0.4（Lion）包在 J:/K: 桌面；需 v9 候选 config（仓库） |
+| 背光（三套 macOS） | ⚠️ v9 已写 ESP，待重启验证 | ACPIBacklight 3.0.5 在 ESP；修正后的 SSDT 已同步进 J:/K: 桌面的 `E43A_ACPIBacklight_candidate.zip` 与 `E43A_ACPIBacklight_Lion_304.zip`；Lion 需手动按脚本安装 3.0.4 包 |
 
-> 2026-12-24：**当前生效 config = `configs/oc-config-postinstall-v8-touchpad-audio-20261224.plist`（md5 `c80ec85b…`，12-24 00:05 写 ESP）**；备份 `S:\EFI\OC\config.plist.bak_before_v8_20261224`（= v7 `5a1b99b5…`）。目标机自 12-23 04:34 起未重启，所有 v7/v8 改动待统一重启验证；Lion 卷锁 holder 期间请勿访问 L:。
+> 2026-12-24 17:00：**当前生效 config = `configs/oc-config-postinstall-v9-backlight-20261224.plist`（md5 `661327f1…`，53,401 B，12-24 08:23 目标机时间写 ESP）**；备份 `S:\EFI\OC\config.plist.bak_before_v9_20261224` = v8 `c80ec85b…`。另：`S:\EFI\Microsoft\Boot\Boot.sdi`（3,170,304 B，22d9945b…）、`S:\EFI\RetroLoader\RLDR.INI`（249 B，2cea019b…，`/VIDEO=GOP /BOOTLOG`）、`S:\EFI\OC\ACPI\SSDT-PNLF-ACPIBacklight.aml`（489 B，79b2f5d9…，绝对路径修正版）。Lion 卷锁 holder（pid 3876）每次重启后需重新 demand/start hfsplus 才能读 J/K；**仍请勿访问 L:**。
 
 ## 几条硬经验（详细在 docs 里）
 
@@ -106,13 +107,15 @@
 │   ├── 25-20261223-黑苹果驱动分项执行方案.md
 │   ├── 26-20261223-v7-RetroLoader与Lion修复尝试.md
 │   ├── 27-20261224-v8-触摸板与音频依赖修复.md
-│   └── 28-20261224-XP引导可行方案网上调研.md
+│   ├── 28-20261224-XP引导可行方案网上调研.md
+│   └── 29-20261224-v9背光修复与XP-Vista启动调整.md
 └── configs/
     ├── README.md
-    ├── oc-config-postinstall-v8-touchpad-audio-20261224.plist   # ★ 当前生效（待重启验证）
+    ├── oc-config-postinstall-v9-backlight-20261224.plist          # ★ 当前生效（待重启验证，53,401 B）
+    ├── oc-config-postinstall-v8-touchpad-audio-20261224.plist   # 上一版（= v9 前的备份）
     ├── oc-config-postinstall-v7-retroloader-lionfaster-20261223.plist
     ├── oc-config-postinstall-v6-xorboot-usbmap-20261223.plist
-    ├── oc-config-postinstall-v9-backlight-candidate-20261224.plist    # 背光候选（未写 ESP）
+    ├── oc-config-postinstall-v9-backlight-candidate-20261224.plist    # 历史候选（已被正式 v9 取代）
     ├── oc-config-v8-lion-blocksmc-candidate-20261224.plist            # Lion 备用候选（未写 ESP）
     ├── oc-config-v8-xp-acpi-off-candidate-20261224.plist              # XP ACPI 全关候选（未写 ESP）
     ├── oc-config-postinstall-v4-hardware-20261221.plist

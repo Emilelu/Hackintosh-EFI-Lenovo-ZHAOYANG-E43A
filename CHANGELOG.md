@@ -372,3 +372,14 @@
 - 根因：xorboot.xor 第 1 项「1. Windows Vista Lite x64」（条目 @0x80）分区 GUID 实际是 C:（0675ec39-…=8.1），Vista G: 的 GUID（01912bc9-…）只在第 5 项「5. Windows Vista」；选第 1 项即启动 8.1 的 Winload.efi。另条目 2 标签 Windows 10 指向 Win11 分区，GUI 自动扫描条目不可靠。
 - 已备份 xorboot.xor 为 .bak_before_guidfix_20261224，并仅把第 1 项 0x94..0xa3 的 16 字节改为 G: GUID；新 md5 21FF8694565126663ADE9D8C988C7F38，大小不变；未动 config.plist/BCD/MBR。ESP 回读一致。待重启选 XORBOOT → 1 项验证。
 - Lion 72h holder（pid 3584）随本次重启退出，末次心跳 PRI/ALT 0x80002100；当前 8.1 未见 Paragon HFS 进程/服务。docs/24 复盘。
+
+## 2026-12-24 17:00 — 用户重启实测反馈 + v9 背光落地（PNLF 路径 bug 修复）+ Vista Boot.sdi + XP GOP/BOOTLOG
+
+- 用户实测：选 Vista 黑屏有背光、ESC 回 XORBOOT；RetroLoader XP 打印 log 后黑屏有背光、ESC 无响应；10.11 鼠标无反应（USB 总线仅指纹与无线）、背光仍调不了、Ralink 点 Start Scan 系统卡死；已回 8.1。详见 docs/29。
+- 10.11 v8 实测（J 卷 diag md5 bc6c7432…）：Lilu 1.7.2/ECEnabler/VoodooPS2 1.8.25 四件/Libm→vecLib→IOAudioFamily 204.4→VoodooHDA 2.9.2/ACPIBatteryManager/BCM5722D 均加载；USBMap 生效（EH01 PR11–PR18、EH02 PR21–PR26 全注册，PR13 指纹 1c7a:0801、PR23 无线 148f:760b）。
+- USB 右侧口根因线索：Windows 拓扑显示鼠标 1532:0071 挂 UHCI 2934（1d,0）Root Hub Port 1，指纹/无线挂 EHCI 293A/293C；本机 6×UHCI（2934–2939）+2×EHCI（293A/293C）。10.11 为防 panic 仍 Block `AppleUSBUHCIPCI`+`AppleUSBUHCI`（Min 15.x）→ UHCI 设备完全不可见。二进制核对：`__ZN12AppleUSBUHCI5startEP9IOService` 在 `AppleUSBUHCI.kext`（导入 `_panic`），旧文档写的 `AppleUSBUHCIPCI startEP9IOService` 是误记；`AppleUSBUHCIPCI` 不导入 panic。今日搜索限流，未见 10.11 ICH9 UHCI 现成修复；本轮未改 USB 配置。
+- 背光：ESP 写 v9 config `661327f1…`（53,401 B，备份 `.bak_before_v9_20261224` = v8 `c80ec85b…`；ocvalidate 通过），`S:\EFI\OC\Kexts\ACPIBacklight.kext` 放 RehabMan 3.0.5（二进制 `83bc2d37…`，Info `aeb71879…`）。发现原 `SSDT-PNLF-ACPIBacklight.aml`（416 B `6ca224fc…`）方法写 `^^DD02`/`^^_DOS`，从 PNLF 上溯两级落到 `\_SB.PCI0` 而非 `\_SB.PCI0.GFX0` → 修为绝对路径并重编译（489 B `79b2f5d9…`，反汇编核对），已写 ESP 并备份 `.bak_before_absfix_20261224`；J:/K: 桌面两个候选 zip 同步更新（`85e37783…` / `4f97fe11…`）。
+- Vista：GUID 修复版 xorboot.xor 未再动；解析 xorboot.efi 确认它找 `\EFI\Microsoft\Boot\Bootmgfw.efi` 与 `\EFI\Microsoft\Boot\Boot.sdi`（`Locating boot.sdi...`/`Error: File boot.sdi not found!`）。从 G: 复制 Vista 原版 `boot.sdi`（3,170,304 B `22d9945b…`，头 `$SDI0001`）到 ESP `S:\EFI\Microsoft\Boot\Boot.sdi`。BCD 被系统挂为 `HKLM\BCD00000000` 无法复制，改用 `reg save` 备份为 `C:\Windows\Temp\bcd_hive_20261224.bin`（65,536 B `f2e342cc…`，本机 `/private/tmp/bcd_hive_20261224.bin`）；`bcdedit /enum` 复核 Vista 条目仍 partition=G:、winload.efi；本轮未改 BCD/MBR。
+- XP：磁盘证据 `N:\WINDOWS\system32\config\system`、`bootstat.dat` 06:19:25 被写、`wpa.dbl` 06:19:26 被写（内核已运行到写盘阶段）；`RLDR.INI` 改 `/VIDEO=GOP /BOOTLOG`（249 B `2cea019b…`，备份 `.bak_before_gop_20261224` 241 B `a2c24cea…`）；`gopfb.sys`/`framebuf.dll`/`vga.dll` 均在，`ntbtlog.txt` 尚未生成。
+- Ralink：10.11 已装 V2 包（RT2870 5.0.1.28 EICapitan、面板/启动项/预置面板齐全）；system.log 到 `RT_OID_802_11_SET_COUNTRY_REGION` 截止，无扫描日志；网上未见现成修复；未改系统文件。
+- Lion holder：重启后为读 J/K 执行 `sc config hfsplus start= demand`+`sc start hfsplus`（Start 4→3），06:35:10 起新 72h holder pid 3876，心跳至目标机 09:02:30 HB 8835s `PRI/ALT 0x80002100` 正常；未访问 L:。
