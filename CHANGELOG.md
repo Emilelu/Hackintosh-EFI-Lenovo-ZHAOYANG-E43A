@@ -416,3 +416,10 @@
 - `bcdedit` 枚举会回写 store：`S:\EFI\VistaBoot\Boot\BCD` 从 `A36FD4DA…`（12:12:38）变为 `45A08C92AB63FE81902BCD173F89C67F`（57,344 B，12:53:02）；已备份 `C:\Windows\Temp\vistaboot_bcd_before_cleanup_20261224.bin`（同 md5）。store 内仍有 8.1/8/7/10/11 及 resume 残留对象，但不在 default/displayorder 引用链，未清理。
 - 核对 G:：`winload.efi` 在 `system32` 与 `system32\boot` 均存在（1,078,232 B，6.0.6002.18005，MZ）；`G:\Windows\Boot\EFI\bootmgfw.efi` 6.0.6002.18005；ESP `\EFI\Microsoft\Boot\Fonts\wgl4_boot.ttf` 50,084 B。patched bootmgfw 内除 BCD/bootstat 外仅剩 `\EFI\Microsoft\Boot\Fonts` 未改写，ESP 目录齐全。
 - 本轮未改任何引导文件（只读取/枚举 BCD，枚举回写导致 md5 变化），未重启目标机。
+
+## 2026-12-24 21:22 — 复核 Ralink 桌面候选包完整性与 10.11 SIP 设置（无文件改动）
+
+- 目标机仍 8.1 BOOT `20261224062806`（目标机 13:20 HB 24315s，`PRI/ALT 0x80002100` 正常），未重启。
+- 解压 `E43A_Ralink_50125_official_EICapitan.zip`（1,222,068 B `5A24B0E6…`）复核：`RaWLAPI.framework` 4 个符号链接完整（指向 `Versions/Current` 与 `A`）；kext 为 Mach-O 64-bit x86_64，Info.plist 版本 5.0.1.25 / `com.Ralink.driver.RT2870USBWirelessDriver`；`WirelessUtility`、`CommandServer` 为 i386；`unzip -tq` 无错误。J: 现装 `S/L/E/RT2870USBWirelessDriver.kext` 为 **5.0.1.28**（可执行文件 1,286,496 B，12-24 14:25 写入），桌面安装脚本会先 kextunload 并备份移走。
+- v11 config 的 `csr-active-config`=`0x67`（10.11 常用全关 SIP 值，含 `CSR_ALLOW_UNTRUSTED_KEXTS`），`SecureBootModel=Disabled`；脚本写 `S/L/E`、`/Library/Frameworks` 与 `kextcache` 不会被 SIP 阻挡。
+- 本轮未改任何引导/系统文件，仅补记 docs/30 与 CHANGELOG。
