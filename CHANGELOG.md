@@ -400,3 +400,11 @@
 - 已部署（可回滚）：`S:\EFI\VistaBoot\Boot\bootmgfw.efi` = Vista 原版仅改 `\EFI\Microsoft\Boot\BCD`、`...\bootstat.dat` → `\EFI\VistaBoot\Boot\...`（12 字节差异，DBB5F7012ACAF8DD94DC8957A679D9AE）；`S:\EFI\VistaBoot\Boot\BCD` = 当前 ESP BCD 导出后 default=Vista、displayorder 只留 {default}、{bootmgr} path 指向 VistaBoot（57,344 B，A36FD4DA079B21DB66CD601715BFCA75）；`Boot.sdi` 复制自 ESP（22D9945B…）；`S:\EFI\XORBOOT\xorboot.efi` 改写两处路径指向 VistaBoot（9358B9D4332B5C10F762F803949BB7CB，备份 `.bak_before_vistanative_20261224` = ACE80025…）；`S:\EFI\OC\config.plist` = v11 5C29E8E6C1E5C9FB6C8D94B2CB29BAE9（54,101 B，ocvalidate 通过，Misc->Entries 末尾 `Vista Native`，备份 `.bak_before_v11_20261224` = v9 661327F1…）。`xorboot.xor`（21FF8694…）、`S:\EFI\Microsoft\Boot` 原文件、原 BCD、MBR、G: 均未改。
 - Ralink 更正：chris1111 `Wireless-MTUSBLegacy-WIFI` 文档指出 5.0.1.35（TP-Link 构建）没有 2.4GHz 信道表、只认 5GHz；5.0.1.35 History 亦写 "Disable 2.4G band in MAC driver"。我们的 MT7601U（148f:760b）为纯 2.4GHz，5.0.1.35 不适用，已从桌面候选包移除并重打包（install_50135_kext_only.sh 一并删除）。新包 `J:/K: E43A_Ralink_50125_official_EICapitan.zip` 1,222,068 B md5 5A24B0E68CD782D20CD4DE01311A91DA（旧 1,841,044 B 59A0A14C… 作废），只含官方 5.0.1.25 整套 + 安装/回滚脚本；已上传 J:/K: 并回读一致。
 - 文档：`docs/30-…md` 重写为完整版（含 v11 部署/回滚、5.0.1.35 排除依据）；README/configs/README 更新。
+
+## 2026-12-24 20:40 — 发现 N: 的 gopfb.sys 损坏（PE 头 128 字节被清零）并修复；RetroLoader 源码/二进制核对
+
+- 目标机仍 8.1 BOOT `20261224062806`（目标机 12:39 HB 21840s，PRI/ALT 0x80002100）。
+- 检查 `N:\WINDOWS\System32\drivers\gopfb.sys`：2,560 B md5 `BA55AD21…` SHA256 `6A87EDFC…`，**前 128 字节全 0、无 MZ/PE 头（PE 偏移 -1）**，但大小与官方 v1.0 amd64 `gopfb.sys` 相同（2,560 B md5 `902A9B2B…` SHA256 `779262C6…87894810`，MZ `4D 5A 78 00`、PE@0x78）。docs/26 §2.3 记的 SHA256 正是 779262C6…，说明 12-23 07:46 写 N: 时文件头被清零（离线写入损坏）。→ 这能解释 XP 在 `/VIDEO=GOP` 下黑屏：gopfb 无法作为 PE 驱动加载。
+- 已修复：坏文件备份为 `N:\WINDOWS\System32\drivers\gopfb.sys.corrupt_bak_20261224`（2560 B BA55AD21…），用 `/private/tmp/retro/gopfb.sys`（= 官方 v1.0 amd64）覆盖 `N:\WINDOWS\System32\drivers\gopfb.sys`（2560 B 902A9B2B… / SHA256 779262C6…，mtime 12:38:41，头 4D 5A 78 00）。AHCINT.sys/mbrgptnt.sys/vga.sys/vgapnp.sys 的 MZ 头均正常未动。
+- RetroLoader 上游核对：ESP BOOTX64.EFI = 上游 v1.0 bin md5 179AAF72…；RLDR 源码 /VIDEO=GOP 走 VBE shim，gopfb 从 C000:0000 的 RLDRGOP 头取帧缓冲；/BOOTLOG 作为 LoadOptions 原样传给内核（它不自己解析）。RLDR.INI 仍 `/VIDEO=GOP /BOOTLOG`（249 B 2CEA019B…，备份 `.bak_before_gop_20261224` = 241 B A2C24CEA…，旧值 VIDEO=AUTO）。
+- 待用户重启验证 XP 画面/ntbtlog。
