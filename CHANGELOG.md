@@ -408,3 +408,11 @@
 - 已修复：坏文件备份为 `N:\WINDOWS\System32\drivers\gopfb.sys.corrupt_bak_20261224`（2560 B BA55AD21…），用 `/private/tmp/retro/gopfb.sys`（= 官方 v1.0 amd64）覆盖 `N:\WINDOWS\System32\drivers\gopfb.sys`（2560 B 902A9B2B… / SHA256 779262C6…，mtime 12:38:41，头 4D 5A 78 00）。AHCINT.sys/mbrgptnt.sys/vga.sys/vgapnp.sys 的 MZ 头均正常未动。
 - RetroLoader 上游核对：ESP BOOTX64.EFI = 上游 v1.0 bin md5 179AAF72…；RLDR 源码 /VIDEO=GOP 走 VBE shim，gopfb 从 C000:0000 的 RLDRGOP 头取帧缓冲；/BOOTLOG 作为 LoadOptions 原样传给内核（它不自己解析）。RLDR.INI 仍 `/VIDEO=GOP /BOOTLOG`（249 B 2CEA019B…，备份 `.bak_before_gop_20261224` = 241 B A2C24CEA…，旧值 VIDEO=AUTO）。
 - 待用户重启验证 XP 画面/ntbtlog。
+
+## 2026-12-24 21:05 — 核对 VistaBoot 原生链：Vista 自带 bcdedit 可正确解析独立 BCD；G: winload/字体齐全
+
+- 目标机仍 8.1 BOOT `20261224062806`（目标机 13:02 HB 23235s；21:01 HB 23190s），未重启。
+- 用 `cmd /c` 调 `G:\Windows\System32\bcdedit.exe`（6.0.6001.18000）读取 `C:\Windows\Temp\vbcd_test.bin`（`S:\EFI\VistaBoot\Boot\BCD` 的副本）成功：`{bootmgr}` path=`\EFI\VistaBoot\Boot\bootmgfw.efi`，default/displayorder=`{default}`，timeout 3，displaybootmenu Yes。注意 PowerShell 直接调用旧 exe 的 `/store` 会误读系统 store，必须经 `cmd /c`，且 `C:\Windows\Temp\orig_live_bcd_copy.bin` 复制为 0 字节（源 BCD 被占用），未用于判断。
+- `bcdedit` 枚举会回写 store：`S:\EFI\VistaBoot\Boot\BCD` 从 `A36FD4DA…`（12:12:38）变为 `45A08C92AB63FE81902BCD173F89C67F`（57,344 B，12:53:02）；已备份 `C:\Windows\Temp\vistaboot_bcd_before_cleanup_20261224.bin`（同 md5）。store 内仍有 8.1/8/7/10/11 及 resume 残留对象，但不在 default/displayorder 引用链，未清理。
+- 核对 G:：`winload.efi` 在 `system32` 与 `system32\boot` 均存在（1,078,232 B，6.0.6002.18005，MZ）；`G:\Windows\Boot\EFI\bootmgfw.efi` 6.0.6002.18005；ESP `\EFI\Microsoft\Boot\Fonts\wgl4_boot.ttf` 50,084 B。patched bootmgfw 内除 BCD/bootstat 外仅剩 `\EFI\Microsoft\Boot\Fonts` 未改写，ESP 目录齐全。
+- 本轮未改任何引导文件（只读取/枚举 BCD，枚举回写导致 md5 变化），未重启目标机。

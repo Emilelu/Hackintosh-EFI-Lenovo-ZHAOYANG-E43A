@@ -1,7 +1,7 @@
 # Hackintosh-EFI-Lenovo-ZHAOYANG-E43A
 
 > 联想昭阳 E43A 多系统黑苹果方案、实施记录与排错手册
-> 状态：🟢 **进行中**（2026-12-24 20:20）。**v11 config 已写 ESP（md5 `5c29e8e6…`，54,101 B）**：在 v9（背光 ACPIBacklight 3.0.5 + 修正 PNLF）基础上，于 `Misc->Entries` 末尾新增 `Vista Native`，并在 ESP 新建 `\EFI\VistaBoot\Boot`（Vista 原版 bootmgfw 改写 BCD 路径 + Vista 专用 BCD + Boot.sdi）；`xorboot.efi` 改写为指向 VistaBoot。**待重启验证：Vista Native / XORBOOT 改写版、v9 背光、XP（gopfb.sys 已修复 → `/VIDEO=GOP /BOOTLOG`）**。仍待解：右侧 USB 口（UHCI）鼠标、Ralink 扫描卡死。Ralink 桌面候选包已更正为只含官方 5.0.1.25（md5 `5a24b0e6…`，5.0.1.35 因禁用 2.4GHz 已移除）。Win8/Win7 用户已自行解决。
+> 状态：🟢 **进行中**（2026-12-24 21:02）。**v11 config 已写 ESP（md5 `5c29e8e6…`，54,101 B）**：在 v9（背光 ACPIBacklight 3.0.5 + 修正 PNLF）基础上，于 `Misc->Entries` 末尾新增 `Vista Native`，并在 ESP 新建 `\EFI\VistaBoot\Boot`（Vista 原版 bootmgfw 改写 BCD 路径 + Vista 专用 BCD 已经 Vista 自带 bcdedit 验证可读 + Boot.sdi）；`xorboot.efi` 改写为指向 VistaBoot。**待重启验证：Vista Native / XORBOOT 改写版、v9 背光、XP（gopfb.sys 已修复 → `/VIDEO=GOP /BOOTLOG`）**。仍待解：右侧 USB 口（UHCI）鼠标、Ralink 扫描卡死。Ralink 桌面候选包已更正为只含官方 5.0.1.25（md5 `5a24b0e6…`，5.0.1.35 因禁用 2.4GHz 已移除）。Win8/Win7 用户已自行解决。
 > 本仓库是**实验记录仓库**，不是开箱即用的 EFI 发布包；按“不要有大文件”的约定，只收 Markdown、文本配置快照和校验值，**不含** OpenCore.efi、kext、AML、字体、壁纸、DMG/ISO、日志大包等二进制。
 
 这是一台 2009–2010 年代的联想昭阳 E43A（Core 2 Duo T4500 / 2GB / NVIDIA GT218 / Legacy BIOS）。目标是把它做成一台**能塞多少系统就塞多少系统**的多启动练习机：在 **OpenDuet 模拟 UEFI + OpenCore 1.0.8** 之上，同时保留 Windows 8.1 / 11 / 10 / 7 / Vista / 8 / XP / Longhorn，以及 macOS Lion 10.7.3、Yosemite 10.10.5 与 El Capitan 10.11.6。
@@ -40,7 +40,7 @@
 | [docs/27-20261224-v8-触摸板与音频依赖修复.md](./docs/27-20261224-v8-触摸板与音频依赖修复.md) | **v8 与后续调研**：RehabMan VoodooPS2、IOAudioFamily 依赖链、背光候选、MT7601U、Lion fsck 卷锁持有、v8 符号审计、Lion 备用候选 |
 | [docs/28-20261224-XP引导可行方案网上调研.md](./docs/28-20261224-XP引导可行方案网上调研.md) | **XP 引导网上调研**：RetroLoader v1.0 唯一可行；Quibble 需 CSM；ueXPfi 32-bit；XP ACPI-off 候选与 EFI\OC2 依据 |
 | [docs/29-20261224-v9背光修复与XP-Vista启动调整.md](./docs/29-20261224-v9背光修复与XP-Vista启动调整.md) | **v8 实测反馈 + v9**：10.11 USB/USBMap 实测、UHCI 根因线索、ACPIBacklight 3.0.5 与 PNLF 路径修复、Vista Boot.sdi、XP GOP/BOOTLOG、Ralink 卡死证据 |
-| [docs/30-20261224-1011UHCI旧驱动与MediaTek官方驱动调研.md](./docs/30-20261224-1011UHCI旧驱动与MediaTek官方驱动调研.md) | **10.11 UHCI 旧驱动调研、Ralink 官方 5.0.1.25 候选与 Vista 原生 bootmgfw 独立链（v11）**：AppleUSBUHCI 0x324/panic 反汇编、旧 656.4.1 缺 9 符号、v10 候选（未部署）；MediaTek 官方 5.0.1.25 核对（5.0.1.35 禁用 2.4GHz 已排除）、桌面可回滚包；v11 + VistaBoot 部署与回滚；XP 注册表证据 |
+| [docs/30-20261224-1011UHCI旧驱动与MediaTek官方驱动调研.md](./docs/30-20261224-1011UHCI旧驱动与MediaTek官方驱动调研.md) | **10.11 UHCI 旧驱动调研、Ralink 官方 5.0.1.25 候选与 Vista 原生 bootmgfw 独立链（v11）**：AppleUSBUHCI 0x324/panic 反汇编、旧 656.4.1 缺 9 符号、v10 候选（未部署）；MediaTek 官方 5.0.1.25 核对（5.0.1.35 禁用 2.4GHz 已排除）、桌面可回滚包；v11 + VistaBoot 部署与回滚（Vista 自带 bcdedit 验证独立 BCD 可读）；XP 注册表与 gopfb.sys 损坏修复 |
 | [configs/README.md](./configs/README.md) | OpenCore config 快照的差别与用途 |
 
 ## 当前状态摘要（2026-12-24 20:20；以 docs/30 为准）
@@ -54,7 +54,7 @@
 | Windows 8.1 (p2) | ✅ 主力维护系统 | WMI 192.168.2.8 可用（自 12-23 04:34 起未重启）；RDP/HFS+ 已配 |
 | Windows 8 (p9) / 7 (p7) | ✅ 用户已自行解决 | 12-24 03:09 用户反馈；win8 任务已标 done |
 | Windows 11 (p5) / 10 (p6) | ⏳ 待验证 / 部分待修 | 详见 docs/11、CHANGELOG |
-| Windows Vista (p8) | ⚠️ 黑屏待 v11 验证 | GUID 已修（21ff8694…）；`S:\EFI\Microsoft\Boot` 已补 `Boot.sdi`（22d9945b…）；发现 XORBOOT 固定加载 ESP 的 `\EFI\Microsoft\Boot\Bootmgfw.efi`（Win11 版，不兼容 Vista）。20:04–20:16 已部署 v11：`S:\EFI\VistaBoot\Boot`（Vista 原版 bootmgfw 改写 BCD/bootstat 路径 `dbb5f701…` + Vista 专用 BCD `a36fd4da…` + Boot.sdi）、`xorboot.efi` 改写指向 VistaBoot（`9358b9d4…`，备份 `ACE80025…`）、OC `Misc->Entries` 新增 `Vista Native`（config `5c29e8e6…`，备份 `.bak_before_v11_20261224`）。原 BCD/G:/MBR 未改；待重启验证 |
+| Windows Vista (p8) | ⚠️ 黑屏待 v11 验证 | GUID 已修（21ff8694…）；`S:\EFI\Microsoft\Boot` 已补 `Boot.sdi`（22d9945b…）；发现 XORBOOT 固定加载 ESP 的 `\EFI\Microsoft\Boot\Bootmgfw.efi`（Win11 版，不兼容 Vista）。20:04–20:16 已部署 v11：`S:\EFI\VistaBoot\Boot`（Vista 原版 bootmgfw 改写 BCD/bootstat 路径 `dbb5f701…` + Vista 专用 BCD `45a08c92…`（Vista 自带 bcdedit 验证可读）+ Boot.sdi）、`xorboot.efi` 改写指向 VistaBoot（`9358b9d4…`，备份 `ACE80025…`）、OC `Misc->Entries` 新增 `Vista Native`（config `5c29e8e6…`，备份 `.bak_before_v11_20261224`）。原 BCD/G:/MBR 未改；待重启验证 |
 | Windows XP (p4) | ⚠️ RetroLoader 打印 log 后黑屏（有背光），ESC 无响应；**20:38 已修复 N: 的 gopfb.sys 损坏（前 128 字节全 0、PE 头丢失 → 覆盖为官方 amd64 原版 779262C6…，坏文件备份 .corrupt_bak_20261224）** | 磁盘证据：`N:\WINDOWS\system32\config\system`、`bootstat.dat` 06:19:25 被写、`wpa.dbl` 06:19:26 → 内核已运行到写盘阶段；本轮 RLDR.INI 改 `/VIDEO=GOP /BOOTLOG`（备份 `.bak_before_gop_20261224`），待重启看画面/ntbtlog |
 | Longhorn 5231 (p12) | ⏳ | 见 docs/11 |
 | 背光（三套 macOS） | ⚠️ v9 已写 ESP，待重启验证 | ACPIBacklight 3.0.5 在 ESP；修正后的 SSDT 已同步进 J:/K: 桌面的 `E43A_ACPIBacklight_candidate.zip` 与 `E43A_ACPIBacklight_Lion_304.zip`；Lion 需手动按脚本安装 3.0.4 包 |
