@@ -8,7 +8,8 @@
 
 | 文件 | 大小 | MD5 | 用途 |
 |:---|---:|:---|:---|
-| **`oc-config-postinstall-v9-backlight-20261224.plist`** | 53,401 | `661327f104dab3f3f5c83706a7a394d2` | **当前生效（12-24 08:23 目标机时间写 ESP，待重启验证）**：v8 + SSDT-PNLF.aml Disabled / SSDT-PNLF-ACPIBacklight.aml Enabled（路径已修为绝对路径）+ Kernel->Add 插入 `ACPIBacklight.kext`（3.0.5，MinKernel 14.0.0、MaxKernel 15.99.99，位于 VoodooPS2 之前）。备份 `config.plist.bak_before_v9_20261224` = v8。见 docs/29 |
+| **`oc-config-postinstall-v11-vistanative-20261224.plist`** | 54,101 | `5c29e8e6c1e5c9fb6c8d94b2cb29bae9` | **当前生效（12-24 12:15:56 目标机时间写 ESP，待重启验证）**：v9 + Misc->Entries 末尾 `Vista Native`（加载 `\EFI\VistaBoot\Boot\bootmgfw.efi`，配独立 BCD）。备份 `config.plist.bak_before_v11_20261224` = v9。见 docs/30 |
+| `oc-config-postinstall-v9-backlight-20261224.plist` | 53,401 | `661327f104dab3f3f5c83706a7a394d2` | **上一版（12-24 08:23 写 ESP，被 v11 取代；= `config.plist.bak_before_v11_20261224`）**：v8 + SSDT-PNLF.aml Disabled / SSDT-PNLF-ACPIBacklight.aml Enabled（路径已修为绝对路径）+ Kernel->Add 插入 `ACPIBacklight.kext`（3.0.5，MinKernel 14.0.0、MaxKernel 15.99.99，位于 VoodooPS2 之前）。备份 `config.plist.bak_before_v9_20261224` = v8。见 docs/29 |
 | `oc-config-postinstall-v10-legacy-uhci-candidate-20261224.plist` | 53,966 | `85fe041a33c0bcfcf8bd96dfdf4b34b6` | **10.11 旧 UHCI 候选（仅仓库，未写 ESP）**：v9 + Kernel->Add `LegacyUSBUHCI.kext`（x86_64，MinKernel 15.0.0、MaxKernel 15.99.99），Block 仍保留 10.11 `AppleUSBUHCIPCI`/`AppleUSBUHCI` Disable；旧 656.4.1 对 10.11 缺 9 个符号，风险高。见 docs/30 |
 | `oc-config-postinstall-v8-touchpad-audio-20261224.plist` | 52,656 | `c80ec85bd19fec79edd6ffafa3e7904d` | 上一版（12-24 00:05 写 ESP，v8 实测见 docs/29；被 v9 取代）：v7 + VoodooPS2Controller 换 RehabMan 1.8.25 整包（删 VoodooInput）+ Kernel->Add 加 Libm/vecLib/IOAudioFamily（10.11，VoodooHDA 依赖链）。见 docs/27 |
 | `oc-config-postinstall-v9-backlight-candidate-20261224.plist` | 52,888 | `e8766ba25e325502c8789ea78d2b28ab` | **历史候选（已被正式 v9 取代）**：v8 + PNLF 切换，不含 ACPIBacklight.kext 条目；配套的 ACPIBacklight 3.0.5 与修正后的 SSDT 见 docs/29 |

@@ -1,7 +1,7 @@
 # Hackintosh-EFI-Lenovo-ZHAOYANG-E43A
 
 > 联想昭阳 E43A 多系统黑苹果方案、实施记录与排错手册
-> 状态：🟢 **进行中**（2026-12-24 19:25）。**v9 config 已写 ESP（md5 `661327f1…`，53,401 B）**：在 v8 基础上启用 `SSDT-PNLF-ACPIBacklight.aml` 并加入 `ACPIBacklight.kext` 3.0.5（PNLF SSDT 相对路径 bug 已修为绝对路径）；**Vista 补了 `Boot.sdi`，XP 改 `/VIDEO=GOP /BOOTLOG`**。v8 实测（docs/29）：10.11 触摸板/音频/有线网卡/指纹/WiFi 驱动均已加载；**仍待解：右侧 USB 口（UHCI）鼠标、Ralink 扫描卡死、Vista/XP 黑屏、背光待 v9 重启验证**。新增 docs/30：10.11 UHCI 旧驱动符号审计与 v10 候选（仅仓库）；MediaTek 官方 5.0.1.25 + 5.0.1.35 可回滚候选包已放 J:/K: 桌面。Win8/Win7 用户已自行解决。
+> 状态：🟢 **进行中**（2026-12-24 20:20）。**v11 config 已写 ESP（md5 `5c29e8e6…`，54,101 B）**：在 v9（背光 ACPIBacklight 3.0.5 + 修正 PNLF）基础上，于 `Misc->Entries` 末尾新增 `Vista Native`，并在 ESP 新建 `\EFI\VistaBoot\Boot`（Vista 原版 bootmgfw 改写 BCD 路径 + Vista 专用 BCD + Boot.sdi）；`xorboot.efi` 改写为指向 VistaBoot。**待重启验证：Vista Native / XORBOOT 改写版、v9 背光、XP `/VIDEO=GOP /BOOTLOG`**。仍待解：右侧 USB 口（UHCI）鼠标、Ralink 扫描卡死。Ralink 桌面候选包已更正为只含官方 5.0.1.25（md5 `5a24b0e6…`，5.0.1.35 因禁用 2.4GHz 已移除）。Win8/Win7 用户已自行解决。
 > 本仓库是**实验记录仓库**，不是开箱即用的 EFI 发布包；按“不要有大文件”的约定，只收 Markdown、文本配置快照和校验值，**不含** OpenCore.efi、kext、AML、字体、壁纸、DMG/ISO、日志大包等二进制。
 
 这是一台 2009–2010 年代的联想昭阳 E43A（Core 2 Duo T4500 / 2GB / NVIDIA GT218 / Legacy BIOS）。目标是把它做成一台**能塞多少系统就塞多少系统**的多启动练习机：在 **OpenDuet 模拟 UEFI + OpenCore 1.0.8** 之上，同时保留 Windows 8.1 / 11 / 10 / 7 / Vista / 8 / XP / Longhorn，以及 macOS Lion 10.7.3、Yosemite 10.10.5 与 El Capitan 10.11.6。
@@ -40,26 +40,26 @@
 | [docs/27-20261224-v8-触摸板与音频依赖修复.md](./docs/27-20261224-v8-触摸板与音频依赖修复.md) | **v8 与后续调研**：RehabMan VoodooPS2、IOAudioFamily 依赖链、背光候选、MT7601U、Lion fsck 卷锁持有、v8 符号审计、Lion 备用候选 |
 | [docs/28-20261224-XP引导可行方案网上调研.md](./docs/28-20261224-XP引导可行方案网上调研.md) | **XP 引导网上调研**：RetroLoader v1.0 唯一可行；Quibble 需 CSM；ueXPfi 32-bit；XP ACPI-off 候选与 EFI\OC2 依据 |
 | [docs/29-20261224-v9背光修复与XP-Vista启动调整.md](./docs/29-20261224-v9背光修复与XP-Vista启动调整.md) | **v8 实测反馈 + v9**：10.11 USB/USBMap 实测、UHCI 根因线索、ACPIBacklight 3.0.5 与 PNLF 路径修复、Vista Boot.sdi、XP GOP/BOOTLOG、Ralink 卡死证据 |
-| [docs/30-20261224-1011UHCI旧驱动与MediaTek官方驱动调研.md](./docs/30-20261224-1011UHCI旧驱动与MediaTek官方驱动调研.md) | **10.11 UHCI 旧驱动与 Ralink 网上调研**：AppleUSBUHCI 0x324/panic 反汇编、旧 656.4.1 缺 9 符号、v10 候选（未部署）；MediaTek 官方 5.0.1.25 与 5.0.1.35 核对、桌面可回滚包；XP 注册表与 Vista bootmgfw 证据 |
+| [docs/30-20261224-1011UHCI旧驱动与MediaTek官方驱动调研.md](./docs/30-20261224-1011UHCI旧驱动与MediaTek官方驱动调研.md) | **10.11 UHCI 旧驱动调研、Ralink 官方 5.0.1.25 候选与 Vista 原生 bootmgfw 独立链（v11）**：AppleUSBUHCI 0x324/panic 反汇编、旧 656.4.1 缺 9 符号、v10 候选（未部署）；MediaTek 官方 5.0.1.25 核对（5.0.1.35 禁用 2.4GHz 已排除）、桌面可回滚包；v11 + VistaBoot 部署与回滚；XP 注册表证据 |
 | [configs/README.md](./configs/README.md) | OpenCore config 快照的差别与用途 |
 
-## 当前状态摘要（2026-12-24 19:25；以 docs/30 为准）
+## 当前状态摘要（2026-12-24 20:20；以 docs/30 为准）
 
 | 目标 | 状态 | 说明 |
 |:---|:---:|:---|
 | OpenDuet + OpenCore 1.0.8 引导 | ✅ | Legacy BIOS 进 OpenCore 菜单 |
 | macOS Lion 10.7.3 (p3) | ⏳ 待重启验证（v7/v8） | Emulate 14–15.99 + AppleCpuPmCfgLock 让 Lion 用真 AICPUPM；Paragon 约 60s 会清主卷头 unmounted 位 → `lion_hold72.ps1`（pid 3876，72h）锁卷钉住 `0x80002100`，期间勿访问 L:；历史日志证实原生 ApplePS2 已识别 Synaptics v5.10；背光候选官方 ACPIBacklight 3.0.4 在桌面（v9 的 ACPIBacklight.kext 注入 MinKernel 14 不命中 Lion） |
-| macOS El Capitan 10.11.6 (p11) | ⚠️ v8 实测：触摸板/音频/有线网卡/WiFi 驱动已加载；v9 待重启 | v8 实测（docs/29）：VoodooPS2 1.8.25 四件、VoodooHDA 2.9.2、BCM5722D、USBMap 生效；EHCI 上指纹 1c7a:0801、无线 148f:760b 可见。**右侧口是 UHCI（鼠标 1532:0071 在 Windows 挂 UHCI 2934）**，10.11 仍 Block UHCI 防 panic → 鼠标无反应；Ralink 点 Start Scan 卡死。v9 已写 ESP：ACPIBacklight 3.0.5 + 修正后的 PNLF SSDT，待验证背光；Ralink 官方 5.0.1.25/5.0.1.35 候选包已放 J:/K: 桌面（docs/30，未执行） |
+| macOS El Capitan 10.11.6 (p11) | ⚠️ v8 实测：触摸板/音频/有线网卡/WiFi 驱动已加载；v9/v11 待重启 | v8 实测（docs/29）：VoodooPS2 1.8.25 四件、VoodooHDA 2.9.2、BCM5722D、USBMap 生效；EHCI 上指纹 1c7a:0801、无线 148f:760b 可见。**右侧口是 UHCI（鼠标 1532:0071 在 Windows 挂 UHCI 2934）**，10.11 仍 Block UHCI 防 panic → 鼠标无反应；Ralink 点 Start Scan 卡死。v9 已写 ESP：ACPIBacklight 3.0.5 + 修正后的 PNLF SSDT，待验证背光；Ralink 官方 5.0.1.25 候选包（`5a24b0e6…`，已移除 5.0.1.35）已放 J:/K: 桌面（docs/30，未执行） |
 | macOS Yosemite 10.10.5 (p13) | ⏳ 待重启验证（v8/v9） | 同 v8：RehabMan VoodooPS2 + VoodooHDA（10.10 缓存自带 IOAudioFamily/vecLib/Libm），USB 走 IOUSBFamily 原生 UHCI 栈；v9 的 ACPIBacklight.kext 覆盖 10.10（MinKernel 14）；静态 IP 192.168.1.2/24；背光包在桌面 |
 | Windows 8.1 (p2) | ✅ 主力维护系统 | WMI 192.168.2.8 可用（自 12-23 04:34 起未重启）；RDP/HFS+ 已配 |
 | Windows 8 (p9) / 7 (p7) | ✅ 用户已自行解决 | 12-24 03:09 用户反馈；win8 任务已标 done |
 | Windows 11 (p5) / 10 (p6) | ⏳ 待验证 / 部分待修 | 详见 docs/11、CHANGELOG |
-| Windows Vista (p8) | ⚠️ XORBOOT 选 Vista 黑屏（有背光），ESC 回菜单 | GUID 已修（21ff8694…）；`S:\EFI\Microsoft\Boot` 缺 `Boot.sdi`，本轮已从 G: 补入（md5 22d9945b…）；BCD 备份为 `C:\Windows\Temp\bcd_hive_20261224.bin`（f2e342cc…），内容未改、G: 无写入；待重启验证 |
+| Windows Vista (p8) | ⚠️ 黑屏待 v11 验证 | GUID 已修（21ff8694…）；`S:\EFI\Microsoft\Boot` 已补 `Boot.sdi`（22d9945b…）；发现 XORBOOT 固定加载 ESP 的 `\EFI\Microsoft\Boot\Bootmgfw.efi`（Win11 版，不兼容 Vista）。20:04–20:16 已部署 v11：`S:\EFI\VistaBoot\Boot`（Vista 原版 bootmgfw 改写 BCD/bootstat 路径 `dbb5f701…` + Vista 专用 BCD `a36fd4da…` + Boot.sdi）、`xorboot.efi` 改写指向 VistaBoot（`9358b9d4…`，备份 `ACE80025…`）、OC `Misc->Entries` 新增 `Vista Native`（config `5c29e8e6…`，备份 `.bak_before_v11_20261224`）。原 BCD/G:/MBR 未改；待重启验证 |
 | Windows XP (p4) | ⚠️ RetroLoader 打印 log 后黑屏（有背光），ESC 无响应 | 磁盘证据：`N:\WINDOWS\system32\config\system`、`bootstat.dat` 06:19:25 被写、`wpa.dbl` 06:19:26 → 内核已运行到写盘阶段；本轮 RLDR.INI 改 `/VIDEO=GOP /BOOTLOG`（备份 `.bak_before_gop_20261224`），待重启看画面/ntbtlog |
 | Longhorn 5231 (p12) | ⏳ | 见 docs/11 |
 | 背光（三套 macOS） | ⚠️ v9 已写 ESP，待重启验证 | ACPIBacklight 3.0.5 在 ESP；修正后的 SSDT 已同步进 J:/K: 桌面的 `E43A_ACPIBacklight_candidate.zip` 与 `E43A_ACPIBacklight_Lion_304.zip`；Lion 需手动按脚本安装 3.0.4 包 |
 
-> 2026-12-24 19:25：**当前生效 config = `configs/oc-config-postinstall-v9-backlight-20261224.plist`（md5 `661327f1…`，53,401 B，12-24 08:23 目标机时间写 ESP）**；备份 `S:\EFI\OC\config.plist.bak_before_v9_20261224` = v8 `c80ec85b…`。另：`S:\EFI\Microsoft\Boot\Boot.sdi`（3,170,304 B，22d9945b…）、`S:\EFI\RetroLoader\RLDR.INI`（249 B，2cea019b…，`/VIDEO=GOP /BOOTLOG`）、`S:\EFI\OC\ACPI\SSDT-PNLF-ACPIBacklight.aml`（489 B，79b2f5d9…，绝对路径修正版）；桌面 `J:/K: E43A_Ralink_50125_official_EICapitan.zip`（1,841,044 B `59a0a14c…`）。Lion 卷锁 holder（pid 3876）每次重启后需重新 demand/start hfsplus 才能读 J/K；**仍请勿访问 L:**。
+> 2026-12-24 20:20：**当前生效 config = `configs/oc-config-postinstall-v11-vistanative-20261224.plist`（md5 `5c29e8e6…`，54,101 B，12-24 12:15:56 目标机时间写 ESP）**；备份 `S:\EFI\OC\config.plist.bak_before_v11_20261224` = v9 `661327f1…`。ESP 另新增 `S:\EFI\VistaBoot\Boot\{bootmgfw.efi,BCD,Boot.sdi}`，`S:\EFI\XORBOOT\xorboot.efi` 已改写（备份 `.bak_before_vistanative_20261224` = `ACE80025…`）。另：`S:\EFI\Microsoft\Boot\Boot.sdi`（3,170,304 B，22d9945b…）、`S:\EFI\RetroLoader\RLDR.INI`（249 B，2cea019b…，`/VIDEO=GOP /BOOTLOG`）、`S:\EFI\OC\ACPI\SSDT-PNLF-ACPIBacklight.aml`（489 B，79b2f5d9…）；桌面 `J:/K: E43A_Ralink_50125_official_EICapitan.zip`（1,222,068 B `5a24b0e6…`，仅 5.0.1.25）。Lion 卷锁 holder（pid 3876）每次重启后需重新 demand/start hfsplus 才能读 J/K；**仍请勿访问 L:**。
 
 ## 几条硬经验（详细在 docs 里）
 
@@ -113,7 +113,8 @@
 │   └── 30-20261224-1011UHCI旧驱动与MediaTek官方驱动调研.md
 └── configs/
     ├── README.md
-    ├── oc-config-postinstall-v9-backlight-20261224.plist          # ★ 当前生效（待重启验证，53,401 B）
+    ├── oc-config-postinstall-v11-vistanative-20261224.plist         # ★ 当前生效（待重启验证，54,101 B）
+    ├── oc-config-postinstall-v9-backlight-20261224.plist          # 上一版（= v11 前的备份，53,401 B）
     ├── oc-config-postinstall-v8-touchpad-audio-20261224.plist   # 上一版（= v9 前的备份）
     ├── oc-config-postinstall-v7-retroloader-lionfaster-20261223.plist
     ├── oc-config-postinstall-v6-xorboot-usbmap-20261223.plist
