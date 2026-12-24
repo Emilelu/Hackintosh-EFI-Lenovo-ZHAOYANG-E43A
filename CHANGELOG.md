@@ -423,3 +423,9 @@
 - 解压 `E43A_Ralink_50125_official_EICapitan.zip`（1,222,068 B `5A24B0E6…`）复核：`RaWLAPI.framework` 4 个符号链接完整（指向 `Versions/Current` 与 `A`）；kext 为 Mach-O 64-bit x86_64，Info.plist 版本 5.0.1.25 / `com.Ralink.driver.RT2870USBWirelessDriver`；`WirelessUtility`、`CommandServer` 为 i386；`unzip -tq` 无错误。J: 现装 `S/L/E/RT2870USBWirelessDriver.kext` 为 **5.0.1.28**（可执行文件 1,286,496 B，12-24 14:25 写入），桌面安装脚本会先 kextunload 并备份移走。
 - v11 config 的 `csr-active-config`=`0x67`（10.11 常用全关 SIP 值，含 `CSR_ALLOW_UNTRUSTED_KEXTS`），`SecureBootModel=Disabled`；脚本写 `S/L/E`、`/Library/Frameworks` 与 `kextcache` 不会被 SIP 阻挡。
 - 本轮未改任何引导/系统文件，仅补记 docs/30 与 CHANGELOG。
+
+## 2026-12-24 21:24 — 检查 OpenCore 文件日志：S:\opencore-*.txt 全为 262144 B 零字节，无诊断价值
+
+- 目标机仍 8.1 BOOT `20261224062806`（13:22 HB 24435s），未重启。
+- 发现 S:\ 根目录自 12-17 起有 20 个 `opencore-*.txt`（262,144 B 定长）；最新 `opencore-2026-12-24-062754.txt` 亦全零字节。尽管 v11 config `Misc.Debug.Target=67` 包含 File 位，实际文件日志为空，不能用作启动回溯。已记 docs/30 §4 备注。
+- 本轮无文件配置改动。
