@@ -383,3 +383,12 @@
 - XP：磁盘证据 `N:\WINDOWS\system32\config\system`、`bootstat.dat` 06:19:25 被写、`wpa.dbl` 06:19:26 被写（内核已运行到写盘阶段）；`RLDR.INI` 改 `/VIDEO=GOP /BOOTLOG`（249 B `2cea019b…`，备份 `.bak_before_gop_20261224` 241 B `a2c24cea…`）；`gopfb.sys`/`framebuf.dll`/`vga.dll` 均在，`ntbtlog.txt` 尚未生成。
 - Ralink：10.11 已装 V2 包（RT2870 5.0.1.28 EICapitan、面板/启动项/预置面板齐全）；system.log 到 `RT_OID_802_11_SET_COUNTRY_REGION` 截止，无扫描日志；网上未见现成修复；未改系统文件。
 - Lion holder：重启后为读 J/K 执行 `sc config hfsplus start= demand`+`sc start hfsplus`（Start 4→3），06:35:10 起新 72h holder pid 3876，心跳至目标机 09:02:30 HB 8835s `PRI/ALT 0x80002100` 正常；未访问 L:。
+
+## 2026-12-24 19:25 — 网上调研：10.11 UHCI 旧驱动审计与 MediaTek 官方 RT2870 候选包（未改 ESP）
+
+- 目标机仍停在 Windows 8.1（BOOT `20261224062806`），ESP config 仍为 v9 `661327f1…`，v9 背光 / Vista Boot.sdi / XP GOP+BOOTLOG 均未实测；本轮只调研与交付桌面候选，未改 ESP、BCD、MBR 或 J:/K: 系统文件。
+- UHCI：反汇编 10.11 `AppleUSBUHCI 1.0.1`，`start`/`Reset` 共 11 处 `_panic`，失败路径检查对象偏移 `0x324` 的内部状态/errata 标志；10.10 旧 `AppleUSBUHCI 656.4.1`（134,464 B `8bb5c7b7…`）不导入 `_panic`，对 10.11 kernel+IOUSBFamily+IOUSBHostFamily+IOPCIFamily 仍缺 9 个符号（IOLockLock/Unlock、IOSimpleLockLock/TryLock/Unlock、IODMACommand RESERVED3–6），ABI 风险高。OpenCore 源码确认 Block 先于 Add；生成 v10 候选 config（53,966 B `85fe041a…`，仅加 `LegacyUSBUHCI.kext` 15.x Add，ocvalidate 通过），**仅存仓库未部署**。社区 Disable_AppleUSBUHCI / FastTrackUltra / spakk 方案均不适用或需改系统 kext；带 TT 的 USB2 hub 挂 EHCI 口仅记录为硬件绕行。
+- Ralink：下载 archive.org MediaTek 2015-12 官方包 `MT7612_7610U_5.0.1.25_..._20151209.dmg`（9,401,419 B `82785339…`），其 `EICapitan` 驱动为 5.0.1.25（x86_64，1,276,400 B `e675e8e0…`，2015-12-07 构建，签名有效，支持 148f:760b）；配套 UI 5.0.0.27 / RaWLAPI / CommandServer 为 i386。chris1111 V8–V11 资产相同，均为 5.0.1.35（1,286,496 B `2271dbd8…`），其 History 载明 5.0.1.32 修 10.11 Rescan 扫描耗时/断连。BearExtender 5.4 仅 4.2.9.5 且无 148f:760b，已排除。
+- 交付桌面 `J:/K: E43A_Ralink_50125_official_EICapitan.zip`（1,841,044 B `59a0a14c…`）：含官方 5.0.1.25 kext + 官方 UI/框架/启动项、5.0.1.35 kext，以及带备份的 `install_50125_official.sh`、`install_50135_kext_only.sh`、`restore_from_backup.sh`（均 `bash -n` 通过，未在 10.11 实机执行）。
+- XP：RLDR 源码确认 `/BOOTLOG` 作为 LoadOptions 传给内核；N: 注册表仅见标准 VGA + `gopfb`（无 NVIDIA 显示服务），`gopfb` 与 `vgasave` 同为 Start=1 是否冲突待验证。Vista：ESP `S:\EFI\Microsoft\Boot\bootmgfw.efi` 是 Win11 版（1,780,232 B `FC9948D9…`），G: 自带 Vista 版为 550,376 B `8F98A9F9…`；XORBOOT 可能加载前者，列为待验证假设，未替换。
+- 新增 `docs/30-20261224-1011UHCI旧驱动与MediaTek官方驱动调研.md`。
