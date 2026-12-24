@@ -122,3 +122,19 @@ ESP S:\
 
 - 目标机上为操作 XorBootU 创建的临时计划任务（Xorb*）已删除，临时 .ps1 已清理；XorBootU 残留进程（PID 256/2416，session 1）在 kill 时报 access denied，可能需重启/注销后自然消失，不影响启动。
 - XorBootU 0.2.2 的 xorboot.xor 不是 0.25 格式；`ref_xorboot.efi`（0.25）与它不配套，不要混用。
+
+## 复盘（12-24）：选 Vista 却进 8.1 的根因与修复
+
+- 12-24 13:42 CST（目标机 05:42）用户重启，最终进入 Windows Embedded 8.1 Industry Enterprise，`BOOT 20261224054212`；ESP 的 v8 config 未被改动（md5 `C80EC85BD19FEC79EDD6FFAFA3E7904D`）。本次新 `S:\opencore-2026-12-24-054158.txt`（262,144 B）为全零（md5 `ec87a838931d4d5d2e94a04644788a55`），无法从日志看菜单选择。
+- **根因**：`S:\EFI\XORBOOT\xorboot.xor`（198,398 B，md5 `4D90652DEF06F6F5D8B074A815452ECB`）的条目从 0x80 开始、每项 0x190：
+  - 第 1 项（标签在 0x3282：`1. Windows Vista Lite x64`）：disk GUID（0x84）= `0675ec37-f8db-11f1-827b-60eb6939713b`（KINGSTON 整盘）；**分区 GUID（0x94..0xa3）= `0675ec39-f8db-11f1-827b-60eb6939713b` = C:（Windows 8.1）**，路径 `\Windows\System32\Winload.efi`。
+  - Vista 分区 G: 的 GUID 是 `01912bc9-9909-4ac6-9d2c-2651229efcba`（GPT 分区 8，10 GB，label VISTA）；它只出现在第 5 项（基线 0x6c0，0x6d4 起的 16 字节），标签在 0x17482：`5. Windows Vista`。
+  - → 在 OpenCore 选 `XORBOOT Vista`、再在 XORBOOT 选「1. Windows Vista Lite x64」时，XORBOOT 实际按 C: 的分区 GUID 去找 8.1 的 Winload.efi，所以进的是 8.1；与 OpenCore/OpenDuet 本身无关。
+  - 旁证：GUI 自动扫描出的第 2 项标签 `2. Windows 10` 指向 W:（Win11 分区），第 3 项 `3. Windows 10` 才指向 E:（Win10）；自动扫描条目的标签/分区并不可靠。
+  - 另：ESP 的 `S:\EFI\Microsoft\Boot\BCD` 默认项仍为 Windows 8.1（`{4aaaab7b-f999-11f1-9d03-942154e96beb}`，displayorder 中 8.1 第一、Vista Lite x64 `{4bd656a4-...}` 第二）；按约束未改 BCD。
+- **修复（已写 ESP 并回读核对）**：
+  - 备份 `S:\EFI\XORBOOT\xorboot.xor` → `S:\EFI\XORBOOT\xorboot.xor.bak_before_guidfix_20261224`（198,398 B，md5 `4D90652DEF06F6F5D8B074A815452ECB`）。
+  - 仅把第 1 项分区 GUID 16 字节（0x94..0xa3）由 C: GUID 改为 G: GUID：`c9 2b 91 01 09 99 c6 4a 9d 2c 26 51 22 9e fc ba`。其余字节不动（diff=16 字节，范围 0x94–0xa3）。
+  - 新 md5 `21FF8694565126663ADE9D8C988C7F38`，大小 198,398 B；ESP 回读一致。未改 `config.plist`、BCD、MBR。
+- **下一步**：重启 → OpenCore → `XORBOOT Vista` → 选 `1. Windows Vista Lite x64`（现在指向 G:）。若仍进 8.1，则需查 XORBOOT 的 `Preparing BCD file...` / `boot.sdi` 逻辑（当前 `S:\EFI\Microsoft\Boot` 顶层无 `boot.sdi`）以及是否受 ESP BCD 默认 8.1 影响；不要再使用其它未修正的自动扫描项。
+- **Lion 卷锁**：重启后 72h holder（pid 3584）已随 Windows 关闭（HOLDER-ALIVE 0），最后心跳目标机 2026-12-24 05:41:36 `HB 31530s PRI 0x80002100 ALT 0x80002100`。当前 8.1 会话里未见 Paragon HFS 进程/服务；仍需下次进 Lion 看 `/var/log/fsck_hfs.log` 验证。

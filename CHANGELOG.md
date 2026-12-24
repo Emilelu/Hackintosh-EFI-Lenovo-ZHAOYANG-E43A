@@ -364,3 +364,11 @@
 - 来源 universal-service-os docs/research/csmwrap.md + docs/nt52-2003-xp64-2026-09-27.md；CSMWrap 3.1.2（LGPL-2.1）已 deprecated→ReBIOS。docs/28 §6。仅作后备研究，未部署。
 
 ## 2026-12-24 05:56 — round 45：CSMWrap 3.1.2 资产哈希本地核验一致（csmwrapx64.efi 479232 B sha256 96fdb387…a02745，PE32+ x86-64）；README：仅 1 逻辑 CPU 不支持、建议 MBR；GPT 保护性 MBR 仍不可用 → 只作后备。
+
+
+## 2026-12-24 14:10 — 重启验证：XORBOOT「选 Vista 却进 8.1」根因与修复
+
+- 12-24 13:42 用户重启进 Windows 8.1（BOOT 20261224054212）；ESP config 仍为 v8 C80EC85B…；新 opencore-2026-12-24-054158.txt 全零。
+- 根因：xorboot.xor 第 1 项「1. Windows Vista Lite x64」（条目 @0x80）分区 GUID 实际是 C:（0675ec39-…=8.1），Vista G: 的 GUID（01912bc9-…）只在第 5 项「5. Windows Vista」；选第 1 项即启动 8.1 的 Winload.efi。另条目 2 标签 Windows 10 指向 Win11 分区，GUI 自动扫描条目不可靠。
+- 已备份 xorboot.xor 为 .bak_before_guidfix_20261224，并仅把第 1 项 0x94..0xa3 的 16 字节改为 G: GUID；新 md5 21FF8694565126663ADE9D8C988C7F38，大小不变；未动 config.plist/BCD/MBR。ESP 回读一致。待重启选 XORBOOT → 1 项验证。
+- Lion 72h holder（pid 3584）随本次重启退出，末次心跳 PRI/ALT 0x80002100；当前 8.1 未见 Paragon HFS 进程/服务。docs/24 复盘。
